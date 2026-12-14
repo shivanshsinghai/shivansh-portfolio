@@ -1,0 +1,71 @@
+
+@import "tailwindcss";
+
+/* Global theme variables */
+
+:root {
+  --background: #050810;
+  --card-background: #0D1424;
+  --primary: #00E5FF;
+  --secondary: #8B5CF6;
+  --accent: #00FF9D;
+  --text-primary: #E2E8F0;
+  --text-secondary: #94A3B8;
+
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--background);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth scrolling */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Global body styling */
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Text selection */
+
+::selection {
+  background: var(--primary);
+  color: var(--background);
+}
+
+/* Custom scrollbar */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
