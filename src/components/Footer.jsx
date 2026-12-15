@@ -41,13 +41,6 @@ const socialLinks = [
   },
 ];
 
-const technologies = [
-  "React",
-  "Vite",
-  "Tailwind CSS",
-  "Motion",
-];
-
 export default function Footer() {
 
   const currentYear = new Date().getFullYear();
@@ -441,38 +434,6 @@ export default function Footer() {
               />
 
             </button>
-
-          </div>
-
-
-          {/* TECHNOLOGY CREDITS */}
-
-          <div className="flex flex-wrap
-            justify-center items-center
-            gap-2 mt-8">
-
-            <span className="text-slate-600
-              text-xs font-mono mr-1">
-
-              BUILT WITH
-
-            </span>
-
-            {technologies.map((technology) => (
-
-              <span
-                key={technology}
-                className="px-3 py-1.5 rounded-md
-                bg-slate-800/40
-                border border-slate-800
-                text-slate-400 text-xs font-mono"
-              >
-
-                {technology}
-
-              </span>
-
-            ))}
 
           </div>
 

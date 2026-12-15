@@ -32,12 +32,12 @@ function About() {
 
   const stats = [
     {
-      value: "7.9",
-      label: "Academic CGPA / 10",
-    },
-    {
       value: "BCA",
       label: "Graduate",
+    },
+    {
+      value: "Data Science",
+      label: "Current Focus",
     },
     {
       value: "AI/ML",
@@ -233,7 +233,7 @@ function About() {
         </div>
 
 
-        {/* Academic and Career Statistics */}
+        {/* Professional and Career Statistics */}
 
         <div className="grid grid-cols-1
           sm:grid-cols-3 gap-6 mt-16">
@@ -242,15 +242,16 @@ function About() {
 
             <div
               key={stat.label}
-              className="text-center p-8
+              className="text-center p-6 lg:p-8
               rounded-xl bg-[#0D1424]/60
               border border-slate-800
               hover:border-cyan-400/30
-              transition-all duration-300"
+              transition-all duration-300
+              flex flex-col items-center justify-center"
             >
 
-              <h3 className="text-4xl
-                md:text-5xl font-bold
+              <h3 className="text-2xl md:text-3xl
+                lg:text-4xl font-bold
                 bg-gradient-to-r
                 from-cyan-400 to-violet-500
                 bg-clip-text text-transparent">

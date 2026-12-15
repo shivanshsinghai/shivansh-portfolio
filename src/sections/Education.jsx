@@ -164,39 +164,6 @@ function Education() {
 
                   </p>
 
-
-                  {/* BCA CGPA */}
-
-                  {item.degree ===
-                    "Bachelor of Computer Applications" && (
-
-                    <div className="mt-5
-                      pt-5 border-t border-slate-800">
-
-                      <p className="text-slate-400
-                        text-xs font-mono mb-2">
-
-                        ACADEMIC CGPA
-
-                      </p>
-
-                      <p className="text-2xl
-                        font-bold text-cyan-400">
-
-                        7.9
-                        <span className="text-sm
-                          text-slate-500 font-normal">
-
-                          {" "}/ 10
-
-                        </span>
-
-                      </p>
-
-                    </div>
-
-                  )}
-
                 </article>
 
               ))}
