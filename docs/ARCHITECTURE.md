@@ -1,0 +1,644 @@
+﻿# Digital Portfolio 2.0 — System Architecture
+
+## 1. Architecture Overview
+
+Digital Portfolio 2.0 follows a client-server architecture using a React frontend and Supabase as a Backend-as-a-Service (BaaS).
+
+The application consists of three primary layers:
+
+- Presentation Layer — React frontend.
+- Application Layer — Routing, authentication, state management and service functions.
+- Backend Layer — Supabase Authentication, PostgreSQL, database functions and Row Level Security.
+
+The architecture is designed to support a public portfolio and a private administrative Content Management System (CMS).
+
+| Attribute | Details |
+|---|---|
+| Architecture | Client-Server |
+| Frontend | React Single Page Application |
+| Backend | Supabase BaaS |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| Authorization | Administrator verification and RLS |
+| Deployment Platform | Vercel |
+| Architecture Version | 1.0 |
+| Baseline Date | 2026-12-18 |
+
+## 2. High-Level System Architecture
+
+```mermaid
+flowchart TD
+    Visitor[Public Visitor] --> Frontend[React Application]
+    Admin[Administrator] --> Frontend
+    Frontend --> Router[React Router]
+    Router --> Public[Public Portfolio]
+    Router --> AdminArea[Admin Area]
+    AdminArea --> AuthProvider[Authentication Provider]
+    AuthProvider --> AuthService[Authentication Service]
+    AuthService --> Client[Supabase Client]
+    Client --> Auth[Supabase Authentication]
+    Client --> API[Supabase Data API]
+    API --> Security[Permissions and RLS]
+    Security --> DB[(PostgreSQL Database)]
+    Public -. Planned dynamic data integration .-> Client
+    AdminArea -. Planned CMS operations .-> Client
+```
+
+Solid connections represent the implemented architectural foundation. Dotted connections represent planned data integration and CMS functionality.
+
+Runtime behaviour must be verified separately.
+
+## 3. Technology Architecture
+
+| Technology | Responsibility |
+|---|---|
+| React | Component-based user interface |
+| Vite | Development server and production build |
+| Tailwind CSS | Styling and responsive layouts |
+| Motion | Animations and transitions |
+| Lucide React | Interface icons |
+| React Router DOM | Client-side navigation |
+| React Context | Shared authentication state |
+| Supabase SDK | Backend communication |
+| Supabase Auth | Authentication and session management |
+| PostgreSQL | Relational data storage |
+| RLS | Database-level access control |
+| Vercel | Frontend hosting and routing |
+| ESLint | Static code quality checks |
+| Git and GitHub | Version control and documentation |
+
+Exact package versions are maintained in the project package files.
+
+## 4. Project Directory Structure
+
+```text
+shivansh-portfolio/
+├── docs/
+│   ├── PROJECT_CONTEXT.md
+│   ├── ARCHITECTURE.md
+│   ├── PROGRESS.md
+│   ├── CHANGELOG.md
+│   ├── AI_REVIEW.md
+│   └── TEST_REPORT.md
+├── public/
+├── src/
+│   ├── admin/
+│   │   ├── components/
+│   │   │   ├── LogoutDialog.jsx
+│   │   │   └── LogoutPendingScreen.jsx
+│   │   ├── layouts/
+│   │   │   └── AdminLayout.jsx
+│   │   └── pages/
+│   │       ├── AdminDashboard.jsx
+│   │       ├── AdminLogin.jsx
+│   │       ├── ResetPassword.jsx
+│   │       └── Unauthorized.jsx
+│   ├── assets/
+│   ├── components/
+│   │   ├── BackToTop.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Navbar.jsx
+│   │   └── ScrollProgress.jsx
+│   ├── context/
+│   │   ├── AuthContext.js
+│   │   └── AuthProvider.jsx
+│   ├── data/
+│   │   ├── certifications.js
+│   │   └── portfolio.js
+│   ├── hooks/
+│   │   └── useAuth.js
+│   ├── lib/
+│   │   └── supabaseClient.js
+│   ├── routes/
+│   │   ├── AppRoutes.jsx
+│   │   ├── GuestRoute.jsx
+│   │   └── ProtectedRoute.jsx
+│   ├── sections/
+│   │   ├── About.jsx
+│   │   ├── Certifications.jsx
+│   │   ├── Contact.jsx
+│   │   ├── Education.jsx
+│   │   ├── Hero.jsx
+│   │   ├── Projects.jsx
+│   │   ├── Publications.jsx
+│   │   └── Skills.jsx
+│   ├── services/
+│   │   └── authService.js
+│   ├── App.jsx
+│   ├── App.css
+│   ├── PublicPortfolio.jsx
+│   ├── index.css
+│   ├── main.jsx
+│   └── refinements.css
+├── supabase/
+│   └── migrations/
+│       ├── 202612150001_initial_schema.sql
+│       ├── 202612150002_security_policies.sql
+│       └── 202612150003_seed_data.sql
+├── .env.local
+├── .gitignore
+├── eslint.config.js
+├── index.html
+├── package.json
+├── package-lock.json
+├── README.md
+├── vercel.json
+└── vite.config.js
+```
+
+Generated directories such as `node_modules` and `dist` are excluded from this architectural representation.
+
+The local environment file must not be committed.
+
+## 5. Frontend Architecture
+
+### 5.1 Application Entry Point
+
+`src/main.jsx` initializes the React application using `createRoot`, enables React StrictMode and wraps the application inside BrowserRouter.
+
+`src/App.jsx` delegates application routing to `AppRoutes.jsx`.
+
+```mermaid
+flowchart TD
+    HTML[index.html] --> Main[main.jsx]
+    Main --> Strict[StrictMode]
+    Strict --> Browser[BrowserRouter]
+    Browser --> App[App.jsx]
+    App --> Routes[AppRoutes.jsx]
+    Routes --> Public[Public Portfolio]
+    Routes --> Admin[Admin Area]
+```
+
+### 5.2 Public Portfolio
+
+`PublicPortfolio.jsx` assembles the existing portfolio components and sections.
+
+It uses MotionConfig with user-preference-based reduced motion support.
+
+The public portfolio contains:
+
+- Navigation bar
+- Scroll progress indicator
+- Hero section
+- About section
+- Skills section
+- Projects section
+- Education section
+- Certifications section
+- Publications section
+- Contact section
+- Footer
+- Back-to-top functionality
+
+The existing static data modules remain in the source tree.
+
+Complete database-driven integration is not yet established as verified functionality.
+
+### 5.3 Administrative Interface
+
+The administrative interface is separated from the public portfolio.
+
+| Component | Responsibility |
+|---|---|
+| AdminLayout.jsx | Administrative layout and logout interaction |
+| AdminLogin.jsx | Login and password recovery request interface |
+| AdminDashboard.jsx | Administrative dashboard foundation |
+| ResetPassword.jsx | Password recovery page |
+| Unauthorized.jsx | Unauthorized access handling |
+| LogoutDialog.jsx | Logout confirmation interface |
+| LogoutPendingScreen.jsx | Pending logout and retry interface |
+
+The dashboard foundation exists, but full content management functionality remains future development.
+
+## 6. Routing Architecture
+
+Application routing is centralized in `src/routes/AppRoutes.jsx`.
+
+| Route | Purpose |
+|---|---|
+| `/` | Public portfolio |
+| `/admin` | Administrative entry point |
+| `/admin/login` | Administrator login |
+| `/admin/dashboard` | Protected dashboard |
+| `/admin/unauthorized` | Unauthorized access page |
+| `/admin/reset-password` | Password recovery page |
+| Wildcard routes | Fallback handling |
+
+### Route Guards
+
+`ProtectedRoute.jsx` controls access to protected administrative routes.
+
+`GuestRoute.jsx` controls access to guest-only administrative routes, including the login page.
+
+Route guards are responsible for navigation decisions based on authentication and authorization state.
+
+They are not a substitute for backend security.
+
+The administrative route tree uses AuthProvider to manage authentication-related state.
+
+## 7. Authentication Architecture
+
+### 7.1 Authentication Components
+
+| File | Responsibility |
+|---|---|
+| AuthContext.js | Defines the authentication context |
+| AuthProvider.jsx | Manages authentication state and lifecycle |
+| useAuth.js | Provides access to authentication context |
+| authService.js | Encapsulates Supabase authentication operations |
+| supabaseClient.js | Initializes the Supabase client |
+| ProtectedRoute.jsx | Protects administrative routes |
+| GuestRoute.jsx | Controls guest-route access |
+
+### 7.2 Authentication Service
+
+The authentication service contains the following operations:
+
+| Function | Purpose |
+|---|---|
+| signIn | Authenticate using email and password |
+| signOut | Terminate authentication sessions according to scope |
+| getSession | Retrieve the current session |
+| getCurrentUser | Retrieve the authenticated user |
+| refreshSession | Refresh the authentication session |
+| getSessionInfo | Retrieve session-related information |
+| checkAdminAccess | Verify administrator authorization through RPC |
+| verifyAdminSession | Verify the administrative session |
+| resetPassword | Request password recovery |
+| updatePassword | Update user password through Supabase Auth |
+| onAuthStateChange | Subscribe to authentication events |
+
+The service separates backend authentication operations from interface components.
+
+### 7.3 Administrator Authentication Flow
+
+```mermaid
+sequenceDiagram
+    actor Admin
+    participant Login as AdminLogin
+    participant Provider as AuthProvider
+    participant Service as authService
+    participant Supabase as Supabase Auth
+    participant DB as Database Authorization
+
+    Admin->>Login: Enter credentials
+    Login->>Provider: Request sign-in
+    Provider->>Service: Execute authentication
+    Service->>Supabase: Authenticate credentials
+    Supabase-->>Service: Authentication result
+
+    alt Authentication successful
+        Service->>DB: Verify administrator access
+        DB-->>Service: Authorization result
+        Service-->>Provider: Return authentication state
+        alt Authorized administrator
+            Provider-->>Login: Allow dashboard navigation
+        else Unauthorized user
+            Provider-->>Login: Deny administrative access
+        end
+    else Authentication failed
+        Service-->>Provider: Return error
+        Provider-->>Login: Display failure
+    end
+```
+
+This diagram represents the logical authentication flow rather than every internal function call or error branch.
+
+### 7.4 Authentication State Management
+
+AuthProvider manages authentication-related concerns, including:
+
+- Authentication initialization.
+- Current user and session information.
+- Administrator authorization.
+- Authentication loading and error states.
+- Session refresh.
+- Authentication event handling.
+- Password recovery mode.
+- Logout intent and retry handling.
+
+Components consume shared authentication state through `useAuth()`.
+
+### 7.5 Session and Logout Architecture
+
+The current source includes logout confirmation, scoped sign-out operations, pending logout handling and retry functionality.
+
+```mermaid
+flowchart TD
+    A[Administrator requests logout] --> B[Logout confirmation]
+    B --> C{Confirm?}
+    C -->|No| D[Remain in dashboard]
+    C -->|Yes| E[AuthProvider signOut]
+    E --> P[Restrict admin access and persist logout intent]
+    P --> F[Authentication service]
+    F --> G[Supabase Auth]
+    G --> H{Logout resolved?}
+    H -->|Yes| I[Finalize logout and clear pending intent]
+    I --> J[Login navigation]
+    H -->|Pending or failure| K[Pending logout interface]
+    K --> L[Retry logout]
+    L --> E
+```
+
+This is a simplified representation of the logout design.
+
+The existence of these components confirms that logout implementation has progressed beyond the initial dashboard foundation.
+
+Successful runtime verification and the exact Phase 4 completion checkpoint must be established before marking the logout milestone complete.
+
+### 7.6 Password Recovery
+
+
+The authentication service implements password recovery
+requests and password update operations through Supabase Auth.
+
+However, the corresponding AuthProvider methods remain
+placeholders, and ResetPassword.jsx does not yet provide
+the complete password update interface.
+
+Full password recovery integration and runtime verification
+remain pending under Step 4.16.
+
+Password recovery is therefore partially implemented.
+
+## 8. Supabase Backend Architecture
+
+### 8.1 Supabase Client
+
+The Supabase client is initialized in:
+
+`src/lib/supabaseClient.js`
+
+It uses the following environment variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+The client initialization checks whether both variables are available.
+
+Vite environment variables prefixed with `VITE_` are exposed to the frontend bundle.
+
+Only credentials intended for public client usage may be included in these variables.
+
+Service-role credentials and database passwords must never be included in frontend environment variables.
+
+### 8.2 Backend Responsibilities
+
+Supabase provides:
+
+- User authentication.
+- Session management.
+- PostgreSQL database hosting.
+- Database API access.
+- Remote Procedure Calls (RPC).
+- Database-level authorization.
+- Row Level Security enforcement.
+
+A separate custom application server is not part of the current architecture.
+
+## 9. Database Architecture
+
+### 9.1 Database Tables
+
+The initial schema migration defines 11 application tables.
+
+| Table | Responsibility |
+|---|---|
+| admin_users | Administrator authorization records |
+| profile | Professional profile information |
+| skill_categories | Technical skill categories |
+| skills | Individual technical skills |
+| education | Academic qualifications |
+| training | Professional training records |
+| certifications | Certification records |
+| projects | Portfolio project records |
+| publications | Publication records |
+| messages | Contact messages |
+| site_settings | Website configuration |
+
+### 9.2 Entity Relationships
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o| ADMIN_USERS : authorization
+    SKILL_CATEGORIES ||--o{ SKILLS : categorizes
+```
+
+`AUTH_USERS` represents the Supabase-managed `auth.users` table and is not counted among the 11 application tables.
+
+The diagram highlights the principal identity and skill-category relationships.
+
+The SQL migrations remain the authoritative source for exact foreign keys, constraints, column types and deletion behaviour.
+
+### 9.3 Database Functions
+
+| Function | Responsibility |
+|---|---|
+| public.set_updated_at() | Maintain record update timestamps |
+| private.is_admin() | Determine administrator authorization |
+| public.check_admin_access() | Expose an administrator access check |
+| public.get_hidden_github_repo_ids() | Retrieve configured hidden repository identifiers |
+| public.get_public_site_settings() | Retrieve permitted public website settings |
+
+The schema contains one timestamp-maintenance function and four security or controlled-access-related functions.
+
+### 9.4 Database Migrations
+
+| Migration | Responsibility |
+|---|---|
+| 202612150001_initial_schema.sql | Initial tables, constraints, functions, triggers and RLS activation |
+| 202612150002_security_policies.sql | Permissions, RLS policies and controlled-access functions |
+| 202612150003_seed_data.sql | Initial portfolio data |
+
+Migration files provide version-controlled database definitions.
+
+Their existence does not independently prove that the live database matches the definitions.
+
+## 10. Database Security Architecture
+
+### 10.1 Security Layers
+
+```mermaid
+flowchart TD
+    Request[Client request] --> Auth[Authentication state]
+    Auth --> API[Supabase Data API or RPC]
+    API --> Grants[Database permissions]
+    Grants --> RLS[Applicable RLS policies]
+    RLS --> Decision{Access permitted?}
+    Decision -->|Yes| DB[(Database operation)]
+    Decision -->|No| Denied[Access denied]
+```
+
+This diagram represents the conceptual security boundaries. RPC functions may execute under different privilege contexts according to their SQL definitions.
+
+### 10.2 Row Level Security
+
+The migration definitions enable RLS on all 11 application tables.
+
+The security migration defines 19 RLS policies.
+
+The policy structure includes:
+
+- Administrator access to permitted authorization records.
+- Public read access to published portfolio content.
+- Administrator management of portfolio content.
+- Administrator management of contact messages.
+- Administrator management of website settings.
+
+Public access must be explicitly permitted through database permissions, applicable policies or controlled functions.
+
+### 10.3 Access Control Principles
+
+| Operation | Intended Access |
+|---|---|
+| Read published portfolio content | Public visitors |
+| Manage portfolio content | Authorized administrators |
+| Read private administrator information | Restricted |
+| Manage contact messages | Authorized administrators |
+| Manage website settings | Authorized administrators |
+| Read permitted public settings | Controlled public access |
+
+Public contact message submission is intentionally disabled in the current security migration and must be implemented and verified during the appropriate development phase.
+
+Frontend route protection provides user-interface access control.
+
+Database permissions and RLS provide backend enforcement.
+
+### 10.4 Security Requirements
+
+- Never rely solely on frontend route guards.
+- Verify administrator privileges independently of successful authentication.
+- Never expose service-role keys.
+- Protect environment files from version control.
+- Verify unauthorized access scenarios.
+- Review database functions and execution permissions.
+- Prevent unauthorized access to private contact messages.
+- Verify session termination and password recovery.
+- Do not claim production security based only on static source inspection.
+
+## 11. Data Flow Architecture
+
+### 11.1 Current Public Portfolio
+
+The public portfolio renders existing React sections and local portfolio content.
+
+The database schema and Supabase client foundation are available, but full public-content migration to live database queries remains unverified.
+
+### 11.2 Planned Dynamic Public Data Flow
+
+```mermaid
+flowchart TD
+    A[Public portfolio component] --> B[Data service]
+    B --> C[Supabase client]
+    C --> D[Database API]
+    D --> E[Public read policies]
+    E --> F[(Published portfolio content)]
+    F --> G[Application state]
+    G --> H[Rendered portfolio section]
+```
+
+### 11.3 Planned CMS Data Flow
+
+```mermaid
+flowchart TD
+    A[Authorized administrator] --> B[CMS form]
+    B --> C[Input validation]
+    C --> D[Content management service]
+    D --> E[Supabase client]
+    E --> F[Database permissions and RLS]
+    F --> G[(PostgreSQL)]
+    G --> H[Operation result]
+    H --> I[Updated dashboard state]
+```
+
+The dynamic data services and CMS operations shown above represent intended future architecture, not completed implementation.
+
+## 12. Deployment Architecture
+
+```mermaid
+flowchart LR
+    Developer[Local development] --> GitHub[GitHub repository]
+    GitHub --> Vercel[Vercel deployment]
+    Vercel --> Browser[Visitor browser]
+    Browser --> Supabase[Supabase backend]
+    Supabase --> DB[(PostgreSQL)]
+```
+
+### Vercel Configuration
+
+The existing `vercel.json` includes:
+
+- Rewrite rules for `/admin` and `/admin/:path*` to `index.html`.
+- `X-Robots-Tag: noindex, nofollow` headers for administrative routes.
+
+The rewrite rules support direct navigation to administrative SPA routes.
+
+The robots headers discourage search engine indexing but do not provide access control.
+
+Actual production deployment configuration and deployment branch mapping must be verified separately.
+
+## 13. Performance Architecture
+
+Existing frontend performance considerations include:
+
+- Vite production bundling.
+- Responsive React components.
+- Reduced motion support.
+- Static asset hosting.
+
+The latest production build completed successfully but reported a main JavaScript bundle of approximately 732.52 kB before gzip compression.
+
+Potential future improvements include:
+
+- Route-based code splitting.
+- Lazy loading administrative components.
+- Reviewing large dependencies.
+- Optimizing images and static assets.
+- Efficient database queries.
+- Appropriate caching strategies.
+
+These are optimization candidates, not approved implementation changes.
+
+## 14. Architecture Status
+
+| Architectural Area | Current Status |
+|---|---|
+| Public portfolio | Existing implementation |
+| React Router integration | Implemented locally |
+| Supabase client | Implemented |
+| Database schema | Migration definitions available |
+| Database RLS | Migration definitions available |
+| Authentication service | Implemented locally |
+| Authentication provider | Implemented locally |
+| Protected and guest routes | Implemented locally |
+| Admin dashboard foundation | Implemented locally |
+| Logout architecture | Implemented locally; verification required |
+| Password recovery interface | Partially implemented |
+| Dynamic public data integration | Pending verification and development |
+| Full CMS operations | Planned |
+| Vercel administrative routing | Configuration available |
+| Production security verification | Not established by this audit |
+
+Implementation status does not imply that functional tests have passed.
+
+Refer to `PROGRESS.md` and `TEST_REPORT.md` for current verification status.
+
+## 15. Architectural Maintenance Rules
+
+- Update this document whenever major system architecture changes.
+- Maintain consistency between architecture diagrams and source code.
+- Record significant database changes through migration files.
+- Distinguish implemented architecture from planned architecture.
+- Do not introduce new dependencies or services without justification.
+- Maintain clear separation between UI, authentication services and backend security.
+- Record architecture-related technical debt.
+- Preserve existing functionality during architectural changes.
+- Review security implications before approving changes.
+- Treat source code and verified runtime evidence as authoritative.
+
+---
+
+**Project:** Digital Portfolio 2.0\
+**Architectural Baseline:** 2026-12-18\
+**Documentation Version:** 1.0\
+**Maintainer:** Shivansh Singh

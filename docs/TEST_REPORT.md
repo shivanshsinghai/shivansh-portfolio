@@ -1,0 +1,426 @@
+﻿# Digital Portfolio 2.0 — Test Report
+
+## 1. Purpose
+
+This document maintains testing procedures, execution results, verification evidence, regression tests and outstanding testing requirements.
+
+It provides a shared verification record for the developer, ChatGPT and Gemini Pro.
+
+Implementation does not automatically establish functional correctness.
+
+A test may be marked passed only when it has been executed and its actual result satisfies the expected result.
+
+## 2. Test Environment
+
+### Audited Development Environment
+
+| Attribute | Details |
+|---|---|
+| Operating System | Windows 11 |
+| Development Editor | Visual Studio Code |
+| Terminal | PowerShell |
+| Node.js | v26.10.0 |
+| npm | 10.8.2 |
+| Git | 2.44.0.windows.1 |
+| Frontend | React and Vite |
+| Backend | Supabase |
+| Database | PostgreSQL |
+| Development Branch | portfolio-v2 |
+| Committed Baseline | a718c215b150cf45ef0e9bee0421ba343c96d3a8 |
+| Audit Date | 2026-12-18 |
+
+Phase 4 implementation was present as uncommitted local changes during the audit.
+
+The committed baseline alone does not identify the complete source snapshot tested.
+
+Browser versions and live database configuration must be recorded during relevant runtime tests.
+
+## 3. Test Status Definitions
+
+| Status | Meaning |
+|---|---|
+| PASSED | Executed test satisfied its expected result |
+| FAILED | Executed test did not satisfy its expected result |
+| PASSED WITH WARNING | Test passed but produced a relevant warning |
+| NOT RUN | Test has not been executed |
+| BLOCKED | Test cannot proceed because a dependency is unavailable |
+| REPORTED PASSED | Historical success reported without independently revalidated evidence |
+| NOT APPLICABLE | Test does not apply to the current implementation |
+
+Source inspection and runtime verification must be recorded separately.
+
+## 4. Testing Strategy
+
+### 4.1 Static Verification
+
+- Source code inspection.
+- ESLint checks.
+- Dependency inspection.
+- Configuration verification.
+- Database migration inspection.
+- Documentation consistency checks.
+
+### 4.2 Functional Testing
+
+- Public portfolio navigation.
+- Administrator login.
+- Administrator dashboard access.
+- Session initialization.
+- Session refresh.
+- Logout confirmation.
+- Password recovery.
+- Future CMS operations.
+
+### 4.3 Security Testing
+
+- Unauthorized administrative access.
+- Administrator privilege verification.
+- Protected route enforcement.
+- Database permissions.
+- Row Level Security.
+- Session termination.
+- Environment variable protection.
+- Private data access restrictions.
+
+### 4.4 Regression Testing
+
+Verify that new changes do not break previously working functionality.
+
+### 4.5 Performance Testing
+
+- Production bundle size.
+- Page loading behaviour.
+- Administrative route loading.
+- Database query efficiency.
+- Responsive interface behaviour.
+
+## 5. Initial Repository Verification
+
+Test Batch: TEST-001
+
+Execution Date: 2026-12-18
+
+| Test ID | Verification | Actual Result | Status |
+|---|---|---|---|
+| REP-001 | Correct Git repository | Portfolio repository identified | PASSED |
+| REP-002 | Development branch | portfolio-v2 | PASSED |
+| REP-003 | Git remote | Expected GitHub repository | PASSED |
+| REP-004 | Committed baseline | a718c21 | PASSED |
+| REP-005 | Working tree inspection | Phase 4 changes identified | PASSED |
+| REP-006 | Local environment ignore rule | .env.local ignored | PASSED |
+| REP-007 | Tracked environment files | No matching tracked files identified | PASSED |
+
+These checks do not establish that secrets were never committed in historical Git revisions.
+
+## 6. Code Quality and Build Verification
+
+### BUILD-001 — ESLint
+
+Command: `npm run lint`
+
+Expected Result: ESLint completes without reported errors.
+
+Actual Result: Command completed successfully without reported lint errors.
+
+Status: PASSED
+
+### BUILD-002 — Production Build
+
+Command: `npm run build`
+
+Expected Result: Vite generates a production build successfully.
+
+Actual Result: Production build completed successfully.
+
+Status: PASSED WITH WARNING
+
+### Production Build Evidence
+
+| Metric | Observed Value |
+|---|---:|
+| Transformed modules | 2747 |
+| Build duration | 952 ms |
+| Main JavaScript bundle | 732.52 kB |
+| Main JavaScript gzip size | 210.83 kB |
+| Bundle warning threshold | 500 kB |
+
+The bundle exceeded Vite's configured warning threshold.
+
+Reference: TD-001 and REV-001-F01.
+
+The warning does not represent a failed production build.
+
+Build and lint success do not establish runtime authentication correctness.
+## 7. Database Migration Verification
+
+Test Batch: TEST-002
+
+Verification Type: Static migration inspection
+
+| Test ID | Verification | Observed Result | Status |
+|---|---|---|---|
+| DB-001 | Application table definitions | 11 tables | PASSED |
+| DB-002 | RLS activation definitions | 11 tables | PASSED |
+| DB-003 | RLS policy definitions | 19 policies | PASSED |
+| DB-004 | Security and controlled-access functions | 4 functions | PASSED |
+| DB-005 | Timestamp maintenance function | 1 function | PASSED |
+| DB-006 | Update trigger definitions | 11 triggers | PASSED |
+| DB-007 | Explicit index definitions | 10 indexes | PASSED |
+| DB-008 | Expected seed record count | 48 records | PASSED |
+| DB-009 | Migration file availability | 3 migration files | PASSED |
+
+These results confirm the inspected SQL definitions, not successful execution against the current live database.
+
+### Live Database Verification Requirements
+
+| Test ID | Test Scenario | Expected Result | Status |
+|---|---|---|---|
+| LIVE-001 | Verify live application tables | Expected tables exist | NOT RUN |
+| LIVE-002 | Verify live RLS configuration | RLS enabled on all application tables | NOT RUN |
+| LIVE-003 | Verify live security policies | Expected policies exist | NOT RUN |
+| LIVE-004 | Anonymous published content access | Permitted content accessible | NOT RUN |
+| LIVE-005 | Anonymous unpublished content access | Restricted content inaccessible | NOT RUN |
+| LIVE-006 | Unauthorized content modification | Operation denied | NOT RUN |
+| LIVE-007 | Authorized administrator operation | Permitted operation succeeds | NOT RUN |
+| LIVE-008 | Private contact message access | Unauthorized access denied | NOT RUN |
+| LIVE-009 | Administrator access RPC | Correct authorization result | NOT RUN |
+| LIVE-010 | Verify migrated records | Counts reconciled with seed data and subsequent changes | NOT RUN |
+
+Live database verification must use safe, controlled test procedures.
+
+Destructive operations against production data require explicit developer approval.
+
+## 8. Historical Test Results
+
+The following results were reported in earlier development sessions.
+
+| Test Area | Reported Passed Tests | Status |
+|---|---:|---|
+| Database and security | 11 | REPORTED PASSED |
+| Authentication provider | 13 | REPORTED PASSED |
+| ProtectedRoute | 12 | REPORTED PASSED |
+| GuestRoute | 14 | REPORTED PASSED |
+| Total | 50 | REPORTED PASSED |
+
+These historical results are preserved to maintain development continuity.
+
+Individual test cases and execution evidence must be recovered or revalidated before treating these results as independently verified.
+
+Historical test counts must not be combined with the current audit counts as a verified overall pass rate.
+
+## 9. Authentication Regression Test Plan
+
+Test Batch: TEST-003
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| AUTH-001 | Valid administrator login | Dashboard access granted | NOT RUN |
+| AUTH-002 | Invalid password | Login rejected | NOT RUN |
+| AUTH-003 | Invalid email credentials | Login rejected | NOT RUN |
+| AUTH-004 | Authenticated non-administrator | Administrative access denied | NOT RUN |
+| AUTH-005 | Unauthenticated dashboard access | Redirected to login | NOT RUN |
+| AUTH-006 | Authorized administrator visits login | Redirected appropriately | NOT RUN |
+| AUTH-007 | Dashboard page reload | Valid session restored | NOT RUN |
+| AUTH-008 | Expired or invalid session | Protected access denied or session safely refreshed | NOT RUN |
+| AUTH-009 | Administrator authorization revoked | Administrative access denied after authorization revalidation | NOT RUN |
+| AUTH-010 | Authentication request failure | Safe error handling | NOT RUN |
+| AUTH-011 | Public portfolio access | Public content remains accessible | NOT RUN |
+| AUTH-012 | Direct administrative URL navigation | Correct route and access handling | NOT RUN |
+
+These tests are pending execution or evidence reconciliation for the current source snapshot.
+
+## 10. Step 4.15.5 — Reliable Dashboard Logout
+
+Test Batch: TEST-004
+
+Current Implementation Status: IMPLEMENTED
+
+Current Verification Status: PENDING
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| LOG-001 | Open logout confirmation | Confirmation dialog displayed | NOT RUN |
+| LOG-002 | Cancel logout | Session remains active | NOT RUN |
+| LOG-003 | Confirm local logout | Current client session terminated | NOT RUN |
+| LOG-004 | Confirm global logout | User refresh sessions revoked according to Supabase behaviour | NOT RUN |
+| LOG-005 | Repeated logout submission | Duplicate operation prevented | NOT RUN |
+| LOG-006 | Network failure during logout | Administrative access remains restricted while logout is unresolved | NOT RUN |
+| LOG-007 | Retry failed logout | Logout completes when service becomes available | NOT RUN |
+| LOG-008 | Reload during pending logout | Pending intent restored within supported tab scope | NOT RUN |
+| LOG-009 | Browser back navigation after logout | Protected dashboard access denied | NOT RUN |
+| LOG-010 | Direct dashboard URL after logout | Authentication required | NOT RUN |
+| LOG-011 | Public portfolio after logout | Public content remains accessible | NOT RUN |
+| LOG-012 | Login again after logout | Valid administrator can authenticate again | NOT RUN |
+| LOG-013 | Global logout across separate browser sessions | Revoked refresh sessions cannot renew access | NOT RUN |
+| LOG-014 | Existing access-token expiry after global logout | Behaviour matches token validity and backend authorization rules | NOT RUN |
+| LOG-015 | Browser storage failure | Safe handling without unauthorized administrative access | NOT RUN |
+
+### Important Verification Boundaries
+
+Local logout must not be confused with global logout.
+
+Global logout does not necessarily invalidate previously issued access tokens immediately. Existing access tokens may remain valid until expiry.
+
+Pending logout intent uses sessionStorage and is scoped to the relevant browser tab session.
+
+The absence of a local session alone does not prove that every remote session has been revoked.
+
+### Completion Criteria
+
+Step 4.15.5 may be marked complete after required tests pass, blocking findings are resolved and regression evidence is recorded.
+
+Any deferred test must include justification and developer approval.
+
+This is the application development resume point after SSOT establishment.
+## 11. Step 4.16 — Password Recovery and MFA
+
+Test Batch: TEST-005
+
+Implementation Status: PARTIALLY IMPLEMENTED
+
+Verification Status: PENDING
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| REC-001 | Request password recovery | Recovery request handled securely | NOT RUN |
+| REC-002 | Invalid recovery request | Safe and appropriate response | NOT RUN |
+| REC-003 | Valid recovery link | Recovery flow initialized | NOT RUN |
+| REC-004 | Expired recovery link | Recovery denied safely | NOT RUN |
+| REC-005 | Invalid recovery token | Recovery denied safely | NOT RUN |
+| REC-006 | Password validation | Configured password requirements enforced | NOT RUN |
+| REC-007 | Successful password update | Password updated successfully | NOT RUN |
+| REC-008 | Login using new password | Authentication succeeds | NOT RUN |
+| REC-009 | Login using previous password | Authentication rejected | NOT RUN |
+| REC-010 | Recovery mode dashboard restriction | Administrative navigation handled securely | NOT RUN |
+| REC-011 | Cancel recovery | Safe navigation and session handling | NOT RUN |
+
+The corresponding AuthProvider recovery methods remain placeholders.
+
+MFA-specific test cases must be established after the MFA requirements and implementation approach are approved.
+
+## 12. Public Portfolio Regression Tests
+
+Test Batch: TEST-006
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| PUB-001 | Homepage loading | Portfolio renders correctly | NOT RUN |
+| PUB-002 | Navigation links | Correct sections accessible | NOT RUN |
+| PUB-003 | Responsive layout | Interface adapts to supported screen sizes | NOT RUN |
+| PUB-004 | Project links | Correct destinations open | NOT RUN |
+| PUB-005 | Certification links | Correct credentials open | NOT RUN |
+| PUB-006 | Resume access | Resume accessible as configured | NOT RUN |
+| PUB-007 | Publications section | Existing content displayed correctly | NOT RUN |
+| PUB-008 | Contact section | Existing contact behaviour preserved | NOT RUN |
+| PUB-009 | Reduced motion preference | Supported animations respect user preference | NOT RUN |
+| PUB-010 | Public access without authentication | No administrator login required | NOT RUN |
+
+## 13. Documentation Verification
+
+Test Batch: TEST-007
+
+| Document | Main Sections | Status |
+|---|---:|---|
+| PROJECT_CONTEXT.md | 14 | PASSED — structural check |
+| ARCHITECTURE.md | 15 | PASSED — structural check |
+| PROGRESS.md | 14 | PASSED — structural check |
+| CHANGELOG.md | 8 | PASSED — structural check |
+| AI_REVIEW.md | 12 | PASSED — structural check |
+| TEST_REPORT.md | 16 | PASSED — structural check |
+
+Architecture verification identified nine Mermaid diagrams and twenty code fences.
+
+Document truncation was identified and corrected during earlier verification steps.
+
+All six documentation files passed combined structural verification. Content review identified minor corrections. Final local corrections were verified successfully. GitHub Markdown rendering checks remain pending.
+
+## 14. Standard Test Execution Template
+
+### Test ID: TEST-XXX
+
+| Attribute | Details |
+|---|---|
+| Test Date | YYYY-MM-DD |
+| Tester | Developer |
+| Development Step | Phase X.Y |
+| Branch | Branch name |
+| Commit | Commit hash |
+| Source Snapshot | Committed or identified local changes |
+| Test Environment | Operating system, browser and relevant versions |
+| Test Type | Functional / Security / Regression / Performance |
+| Status | NOT RUN |
+
+### Preconditions
+
+Describe required accounts, configuration and application state.
+
+### Test Steps
+
+1. Describe the first action.
+2. Describe the subsequent action.
+3. Observe the result.
+
+### Expected Result
+
+Describe the correct behaviour.
+
+### Actual Result
+
+Record the observed behaviour after execution.
+
+### Evidence
+
+Record relevant command output, sanitized logs or screenshots.
+
+### Related Findings
+
+Reference AI_REVIEW.md finding identifiers where applicable.
+
+### Retest Result
+
+Record verification after implementing corrections.
+
+## 15. Test Report Summary
+
+| Test Area | Current Verification State |
+|---|---|
+| Repository verification | Passed |
+| Environment ignore verification | Passed for audited files |
+| ESLint | Passed |
+| Production build | Passed with warning |
+| Database migration inspection | Passed |
+| Live database verification | Pending |
+| Authentication regression | Pending evidence reconciliation |
+| Logout verification | Pending |
+| Password recovery verification | Pending |
+| MFA verification | Pending requirements and implementation |
+| Public portfolio regression | Pending |
+| Documentation structural verification | Passed — 6 files and 79 main sections |
+| Production deployment verification | Pending |
+
+No overall application pass percentage is assigned because the complete runtime test suite has not been executed.
+
+## 16. Test Report Maintenance Rules
+
+- Record actual test execution results.
+- Assign unique test identifiers.
+- Preserve historical test evidence.
+- Distinguish static inspection from runtime verification.
+- Record expected and actual results separately.
+- Record failures and warnings accurately.
+- Retest confirmed defects after correction.
+- Execute relevant regression tests after significant changes.
+- Never mark an unexecuted test as passed.
+- Never expose passwords, access tokens or private credentials.
+- Sanitize logs and screenshots before storing them.
+- Update PROGRESS.md when verification affects the development checkpoint.
+- Reference AI_REVIEW.md for related findings.
+- Record significant verified changes in CHANGELOG.md.
+- Obtain developer approval before destructive testing.
+
+---
+
+**Project:** Digital Portfolio 2.0\
+**Maintainer:** Shivansh Singh\
+**Baseline Date:** 2026-12-18\
+**Documentation Version:** 1.0

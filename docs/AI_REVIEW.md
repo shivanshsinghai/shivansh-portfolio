@@ -1,0 +1,307 @@
+﻿# Digital Portfolio 2.0 — AI Review Register
+
+## 1. Purpose
+
+This document maintains technical review findings, security observations, recommendations and resolutions throughout the development of Digital Portfolio 2.0.
+
+It supports collaboration between ChatGPT and Gemini Pro while maintaining the developer as the final decision-making authority.
+
+## 2. Review Responsibilities
+
+### Developer — Shivansh Singh
+
+- Approve development requirements.
+- Provide relevant source code and test evidence.
+- Evaluate recommendations from both AI assistants.
+- Approve architectural and security-related changes.
+- Execute and verify development commands.
+- Maintain the authoritative GitHub repository.
+
+### ChatGPT — Primary Development Assistant
+
+- Plan development milestones.
+- Explain technical concepts.
+- Assist with implementation.
+- Inspect existing source code.
+- Prepare verification tests.
+- Evaluate independent review findings.
+- Assist with approved corrections.
+- Maintain project documentation.
+
+### Gemini Pro — Independent Technical Reviewer
+
+- Review implementation independently.
+- Identify potential bugs and edge cases.
+- Review authentication and authorization.
+- Evaluate database security.
+- Identify performance concerns.
+- Assess maintainability and code quality.
+- Recommend appropriate verification tests.
+
+Neither AI assistant may declare a test successful without supporting evidence.
+
+## 3. Review Workflow
+
+1. Identify the current development milestone.
+2. Inspect relevant SSOT documentation.
+3. Identify the source code version being reviewed.
+4. Implement the approved functionality.
+5. Execute initial verification tests.
+6. Provide relevant source code and context to Gemini Pro.
+7. Obtain an independent technical review.
+8. Record review findings in this document.
+9. Validate each finding against source code and test evidence.
+10. Resolve confirmed blocking issues.
+11. Execute regression tests.
+12. Update PROGRESS.md, CHANGELOG.md and TEST_REPORT.md.
+13. Obtain developer approval.
+14. Commit and push approved changes.
+
+## 4. Review Severity Classification
+
+| Severity | Description |
+|---|---|
+| Critical | Confirmed severe security exposure, unauthorized access or destructive failure |
+| High | Significant security or functional issue requiring resolution |
+| Medium | Important reliability, maintainability or performance concern |
+| Low | Minor defect or improvement opportunity |
+| Informational | Observation or recommendation without a confirmed defect |
+
+Severity must be justified using evidence.
+
+Potential issues must not automatically be classified as confirmed vulnerabilities.
+
+## 5. Review Status Definitions
+
+| Status | Meaning |
+|---|---|
+| OPEN | Finding requires investigation |
+| CONFIRMED | Finding has been validated |
+| IN PROGRESS | Approved correction is being implemented |
+| RESOLVED | Correction has been implemented |
+| VERIFIED | Correction has passed relevant verification |
+| REJECTED | Finding was determined to be invalid |
+| DEFERRED | Resolution intentionally postponed with justification |
+
+Resolved findings must not be marked verified without appropriate testing.
+## 6. Initial Technical Review
+
+Review ID: REV-001
+
+Review Date: 2026-12-18
+
+Reviewer: ChatGPT
+
+Review Type: Repository, source code and database migration audit
+
+Branch: portfolio-v2
+
+Committed Baseline: a718c21
+
+Scope: Committed Phase 3 implementation and uncommitted Phase 4 source code.
+
+### Review Findings
+
+| ID | Finding | Proposed Severity | Status |
+|---|---|---|---|
+| REV-001-F01 | Main JavaScript bundle exceeds 500 kB warning threshold | Medium | CONFIRMED |
+| REV-001-F02 | Phase 4 implementation remains uncommitted | High | CONFIRMED |
+| REV-001-F03 | Password recovery provider methods remain placeholders | High | CONFIRMED |
+| REV-001-F04 | Logout runtime verification evidence remains outstanding | High | OPEN |
+| REV-001-F05 | Environment file ignore coverage requires additional review | Medium | OPEN |
+| REV-001-F06 | No automated test script is configured | Medium | CONFIRMED |
+| REV-001-F07 | Live database security state requires revalidation | High | OPEN |
+
+### Supporting Evidence
+
+- Git status identified uncommitted Phase 4 implementation.
+- ESLint completed successfully.
+- Production build completed successfully.
+- Main JavaScript bundle measured approximately 732.52 kB before gzip compression.
+- Authentication-related source code was inspected.
+- Database migration definitions were inspected.
+- The .env.local file was covered by the current ignore rules.
+- No tracked environment files were identified during the audit.
+- Password recovery integration remains incomplete.
+
+### Review Limitations
+
+- Live database configuration was not independently inspected.
+- Runtime authentication and logout scenarios were not executed during this documentation audit.
+- Historical test results require supporting evidence.
+- Production deployment was not independently verified.
+
+### Review Conclusion
+
+The existing implementation provides a foundation for continued development.
+
+Step 4.15.5 requires runtime verification before completion.
+
+Step 4.16 remains pending.
+
+This review does not constitute production security certification.
+
+## 7. Additional Review Candidates
+
+The following observations require further investigation before being classified as confirmed defects.
+
+| ID | Review Candidate | Status |
+|---|---|---|
+| RC-001 | Logout intent persistence is scoped to browser sessionStorage | OPEN |
+| RC-002 | Browser storage failure handling requires review | OPEN |
+| RC-003 | Global logout and existing access-token expiry behaviour require verification | OPEN |
+| RC-004 | Administrator authorization refresh behaviour requires runtime testing | OPEN |
+| RC-005 | Route-based code splitting and administrative bundle separation require evaluation | OPEN |
+| RC-006 | Public contact submission remains disabled in the current database security definitions | DEFERRED |
+
+RC-006 represents an intentional implementation boundary rather than a confirmed defect.
+
+Review candidates must be evaluated at the appropriate development milestone.
+
+## 8. Independent Gemini Review Register
+
+Current Status: PENDING
+
+No independent Gemini Pro review has been recorded as part of the SSOT establishment milestone.
+
+Future reviews must identify:
+
+- Review date.
+- Development milestone.
+- Git branch and commit.
+- Uncommitted source changes, if applicable.
+- Reviewed files.
+- Review findings.
+- Supporting evidence.
+- Proposed severity.
+- Recommended corrections.
+- Developer decision.
+- Verification results.
+
+Gemini recommendations must be independently evaluated before implementation.
+
+## 9. Standard Independent Review Prompt
+
+Use the following prompt when requesting a technical review from Gemini Pro.
+
+Act as an independent senior software engineer, system architect and security reviewer.
+
+Review the supplied Digital Portfolio 2.0 implementation against its documented requirements and actual source code.
+
+Read the relevant SSOT documentation before evaluating the implementation.
+
+Review the following areas:
+
+- Functional correctness.
+- Authentication and authorization.
+- Database security and Row Level Security.
+- Session management.
+- Error handling.
+- Edge cases and race conditions.
+- Performance.
+- Code quality and maintainability.
+- Regression risks.
+- Missing verification tests.
+
+For every finding, provide:
+
+1. Finding title.
+2. Affected file and function.
+3. Relevant source code evidence.
+4. Explanation of the issue.
+5. Conditions required to reproduce it.
+6. Proposed severity.
+7. Recommended correction.
+8. Required verification tests.
+
+Distinguish confirmed defects from potential issues, intentional design decisions and optional improvements.
+
+Do not invent source code, test results or implementation details.
+
+Do not assume GitHub contains uncommitted local changes.
+
+Do not recommend unnecessary architectural changes.
+
+If required information is unavailable, explicitly identify the missing evidence.
+
+Do not modify the implementation during the review.
+
+## 10. Review Finding Template
+
+### Finding ID: REV-XXX-FXX
+
+| Attribute | Details |
+|---|---|
+| Review Date | YYYY-MM-DD |
+| Reviewer | ChatGPT / Gemini Pro / Developer |
+| Development Step | Phase X.Y |
+| Branch | Branch name |
+| Commit | Commit hash or uncommitted snapshot |
+| Affected File | File path |
+| Severity | Proposed or confirmed severity |
+| Status | OPEN |
+
+### Description
+
+Describe the finding.
+
+### Supporting Evidence
+
+Identify the relevant source code, configuration or test evidence.
+
+### Impact
+
+Explain the potential or confirmed consequences.
+
+### Recommendation
+
+Describe the proposed correction.
+
+### Developer Decision
+
+Record whether the recommendation is accepted, rejected or deferred.
+
+### Resolution
+
+Describe the implemented correction, if applicable.
+
+### Verification
+
+Record the relevant test results and evidence.
+
+## 11. Disagreement Resolution
+
+When ChatGPT and Gemini provide conflicting recommendations:
+
+- Identify the exact technical disagreement.
+- Inspect the relevant source code.
+- Consult authoritative technical documentation when necessary.
+- Reproduce the reported issue where possible.
+- Compare the security, reliability and maintenance implications.
+- Prefer the simplest solution that satisfies the requirements.
+- Record the developer's final decision and supporting rationale.
+- Execute verification tests after implementing an approved correction.
+
+AI agreement alone does not establish technical correctness.
+
+## 12. Review Maintenance Rules
+
+- Record significant reviews after each development milestone.
+- Assign unique review and finding identifiers.
+- Preserve historical review findings.
+- Never invent review results.
+- Separate observations from confirmed defects.
+- Record rejected findings with justification.
+- Record deferred findings with an appropriate future checkpoint.
+- Never expose credentials, passwords or private access tokens.
+- Reference actual source code and Git versions.
+- Update TEST_REPORT.md after verification.
+- Update PROGRESS.md when findings affect the development checkpoint.
+- Require developer approval before significant implementation changes.
+
+---
+
+**Project:** Digital Portfolio 2.0\
+**Maintainer:** Shivansh Singh\
+**Baseline Date:** 2026-12-18\
+**Documentation Version:** 1.0

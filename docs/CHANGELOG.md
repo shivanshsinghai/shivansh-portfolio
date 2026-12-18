@@ -1,0 +1,304 @@
+﻿# Digital Portfolio 2.0 — Changelog
+
+All significant development changes to this project are documented in this file.
+
+This changelog follows an adapted Keep a Changelog structure.
+
+## 1. Changelog Conventions
+
+Changes are classified using the following categories:
+
+| Category | Purpose |
+|---|---|
+| Added | New features or functionality |
+| Changed | Changes to existing functionality |
+| Fixed | Bug fixes |
+| Removed | Removed functionality |
+| Security | Security-related improvements |
+| Documentation | Documentation changes |
+| Performance | Performance improvements |
+
+Development status and release status are tracked separately.
+
+Historical entries are reconstructed from available Git history and project records.
+
+Exact historical dates must not be invented.
+
+## 2. Unreleased — Digital Portfolio 2.0
+
+Status: Local development
+
+Branch: portfolio-v2
+
+Baseline: 2026-12-18
+
+### Added
+
+- React Router integration.
+- Separate public portfolio component.
+- Private administrative route structure.
+- Administrator login interface.
+- Authentication context and provider.
+- Authentication service layer.
+- Custom useAuth hook.
+- ProtectedRoute component.
+- GuestRoute component.
+- Administrative dashboard foundation.
+- Administrative layout and navigation.
+- Unauthorized access page.
+- Password reset page foundation.
+- Logout confirmation dialog.
+- Local and global logout options.
+- Pending logout interface.
+- Logout retry functionality.
+
+### Changed
+
+- Refactored App.jsx to delegate routing.
+- Updated main.jsx to integrate BrowserRouter.
+- Upgraded authentication state management.
+- Improved session initialization and refresh handling.
+- Improved administrator authorization handling.
+- Updated project dependencies.
+- Preserved the existing public portfolio within the new routing architecture.
+
+### Security
+
+- Implemented administrator authorization checks.
+- Introduced protected administrative navigation.
+- Added session verification and authentication event handling.
+- Implemented logout intent tracking.
+- Added pending logout restrictions.
+- Added administrative noindex and nofollow configuration.
+- Configured Vercel rewrites for administrative routes.
+
+Search engine indexing restrictions do not constitute access control.
+
+### Documentation
+
+Established SSOT-01 as a separate documentation milestone.
+
+Documentation files:
+
+- PROJECT_CONTEXT.md
+- ARCHITECTURE.md
+- PROGRESS.md
+- CHANGELOG.md
+- AI_REVIEW.md
+- TEST_REPORT.md
+
+The documentation milestone remains in progress.
+
+### Verification
+
+- ESLint passed during the repository audit.
+- Production build passed with a bundle-size warning.
+- Authentication and logout implementation inspected.
+- Logout runtime verification remains pending.
+- Password recovery integration remains incomplete.
+
+### Known Limitations
+
+- Phase 4 source changes remain uncommitted.
+- Full administrative CMS functionality is not yet implemented.
+- Complete password recovery integration remains pending.
+- Dynamic public portfolio data integration remains pending verification and development.
+- Main JavaScript bundle exceeds the configured build warning threshold.
+
+## 3. Phase 3 — Database Architecture and Security
+
+Commit: a718c21
+
+Status: Committed implementation
+
+### Added
+
+- PostgreSQL relational database schema.
+- Eleven application tables.
+- Database constraints and relationships.
+- Timestamp maintenance function.
+- Database update triggers.
+- Initial portfolio seed data.
+- Three version-controlled SQL migration files.
+
+### Security
+
+- Enabled Row Level Security on all eleven application tables in the schema definitions.
+- Defined nineteen RLS policies.
+- Implemented four security and controlled-access functions.
+- Established administrator authorization checks.
+- Configured public access to published portfolio content.
+- Restricted administrative content management.
+- Restricted access to private contact messages and website settings.
+
+### Data Migration
+
+The seed migration defines an expected total of 48 initial records.
+
+### Verification
+
+Migration definitions were inspected during the SSOT audit.
+
+Historical records report eleven successful database and security tests.
+
+Independent revalidation of the live database remains pending.
+
+### Migration References
+
+- 202612150001_initial_schema.sql
+- 202612150002_security_policies.sql
+- 202612150003_seed_data.sql
+## 4. Phase 2 — Supabase Integration
+
+Commit: 7d55bfd
+
+Status: Committed implementation
+
+### Added
+
+- Supabase backend integration.
+- Supabase JavaScript SDK.
+- Supabase client initialization.
+- Frontend environment variable configuration.
+- Backend connectivity foundation.
+
+### Security
+
+- Separated local environment configuration from application source code.
+- Configured frontend-compatible Supabase credentials.
+
+### Verification
+
+The Supabase client implementation was inspected during the SSOT audit.
+
+Historical backend connectivity verification was reported as successful.
+
+## 5. Phase 1 — Project Initialization and Portfolio Baseline
+
+Status: Committed historical baseline
+
+### Commit 4f18815
+
+Update profile photo to match portfolio theme.
+
+### Commit 996ddae
+
+Refine portfolio education, about statistics and footer.
+
+### Commit 0157972
+
+Replace default Vite favicon with personal branding.
+
+### Commit 440bf81
+
+Add sitemap and production SEO metadata.
+
+### Commit 32c95d8
+
+Initial commit - Professional portfolio.
+
+### Baseline Preservation
+
+The original portfolio implementation was preserved through the main and backup-portfolio-v1 branches.
+
+The portfolio-v2 branch was established for full-stack development.
+
+## 6. Documentation Establishment History
+
+### 2026-12-18 — SSOT-01 Initiated
+
+Established GitHub as the intended shared source of truth for project development.
+
+### Completed Activities
+
+- Identified the correct local Git repository.
+- Verified the development branch and remote.
+- Identified the last committed baseline.
+- Inspected the local working tree.
+- Audited authentication-related source code.
+- Audited database migration definitions.
+- Verified ESLint and production build results.
+- Verified the local environment file ignore rule.
+- Created the six SSOT documentation files.
+- Established project context documentation.
+- Established architecture documentation.
+- Established development progress documentation.
+- Established changelog documentation.
+- Established AI review documentation.
+- Established test report documentation.
+- Passed structural verification for all six documents and 79 main sections.
+
+### Collaboration Strategy
+
+- ChatGPT serves as the primary development assistant.
+- Gemini Pro serves as the independent technical reviewer.
+- The developer retains final approval authority.
+- GitHub stores committed project documentation and implementation history.
+
+### Remaining Activities
+
+- Perform final documentation verification.
+- Commit and push approved documentation.
+- Resume the existing application development roadmap.
+
+## 7. Changelog Maintenance Rules
+
+- Record significant changes after each development milestone.
+- Place newer development entries above older entries.
+- Preserve historical entries.
+- Use accurate dates and Git commit references.
+- Distinguish local changes from committed changes.
+- Do not describe planned functionality as implemented.
+- Do not report unexecuted tests as successful.
+- Record security-related changes explicitly.
+- Do not include passwords, private credentials or access tokens.
+- Record detailed test evidence in TEST_REPORT.md.
+- Record independent review findings in AI_REVIEW.md.
+- Maintain the current development checkpoint in PROGRESS.md.
+
+## 8. Future Changelog Entry Template
+
+### YYYY-MM-DD — Phase X.Y: Milestone Name
+
+Status: Implemented / Verified / Committed
+
+Commit: Pending or verified commit hash
+
+**Added**
+
+- Describe new functionality.
+
+**Changed**
+
+- Describe modifications to existing functionality.
+
+**Fixed**
+
+- Describe resolved defects.
+
+**Security**
+
+- Describe relevant security improvements.
+
+**Verification**
+
+- Reference executed tests and their results.
+
+**Documentation**
+
+- Identify updated documentation files.
+
+**Known Limitations**
+
+- Record remaining issues and incomplete functionality.
+
+**Next Step**
+
+- Reference the next approved development milestone.
+
+---
+
+**Project:** Digital Portfolio 2.0\
+**Maintainer:** Shivansh Singh\
+**Baseline Date:** 2026-12-18\
+**Documentation Version:** 1.0
