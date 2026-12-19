@@ -62,7 +62,7 @@ const modules = [
         name: "Certifications",
         route: "certifications",
         icon: Award,
-        enabled: false,
+        enabled: true,
         quickAction: {
             title: "Manage Certifications",
             description: "Maintain professional credentials",

@@ -1,4 +1,3 @@
-
 import {
     validateCertification,
     validateBoolean,
@@ -39,7 +38,7 @@ const certificationResource = createCMSResource(
 
 
 // ============================================================
-// CERTIFICATION OPERATIONS
+// CERTIFICATION READ OPERATIONS
 // ============================================================
 
 export function getCertifications(
@@ -65,16 +64,53 @@ export const getCertificationById =
     certificationResource.getById;
 
 
+// ============================================================
+// CREATE CERTIFICATION
+// ============================================================
+
 export const createCertification =
     certificationResource.create;
 
 
-export const updateCertification =
-    certificationResource.update;
+// ============================================================
+// UPDATE CERTIFICATION
+// ============================================================
+
+export function updateCertification(
+    id,
+    data,
+    options = {}
+) {
+
+    return certificationResource.update(
+        id,
+        data,
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
+        }
+    );
+}
 
 
-export const deleteCertification = (id) =>
-    certificationResource.remove(id);
+// ============================================================
+// DELETE CERTIFICATION
+// ============================================================
+
+export function deleteCertification(
+    id,
+    options = {}
+) {
+
+    return certificationResource.remove(
+        id,
+        undefined,
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
+        }
+    );
+}
 
 
 // ============================================================

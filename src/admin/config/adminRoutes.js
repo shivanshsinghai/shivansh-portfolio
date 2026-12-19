@@ -13,6 +13,7 @@ const pageLoaders = Object.freeze({
     profile: () => import("../pages/cms/ProfileManagement.jsx"),
     skills: () => import("../pages/cms/SkillsManagement.jsx"),
     education: () => import("../pages/cms/EducationManagement.jsx"),
+    certifications: () => import("../pages/cms/CertificationsManagement.jsx"),
 });
 
 
