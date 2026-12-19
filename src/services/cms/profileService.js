@@ -1,16 +1,4 @@
 
-/**
- * Digital Portfolio 2.0
- * Phase 5.3.4 — Profile Service
- *
- * Responsibilities:
- * - Retrieve the existing singleton profile.
- * - Validate and update profile information.
- * - Verify administrator access and MFA.
- * - Preserve omitted fields during updates.
- * - Normalize database and authentication errors.
- */
-
 import { supabase } from "../../lib/supabaseClient";
 
 import {
@@ -19,13 +7,9 @@ import {
     checkAdminAccess,
 } from "../authService";
 
-import {
-    getAssuranceLevel,
-} from "../mfaService";
+import { getAssuranceLevel } from "../mfaService";
 
-import {
-    validateProfile,
-} from "../../utils/cmsValidation";
+import { validateProfile } from "../../utils/cmsValidation";
 
 import {
     CMSError,
@@ -43,7 +27,6 @@ import {
 const TABLE_NAME = "profile";
 
 const PROFILE_COLUMNS = [
-
     "id",
     "full_name",
     "short_name",
@@ -63,7 +46,6 @@ const PROFILE_COLUMNS = [
     "is_published",
     "created_at",
     "updated_at",
-
 ].join(",");
 
 
@@ -77,9 +59,7 @@ function ensureRequestActive(signal) {
 
         throw new CMSError(
             CMS_ERROR_CODES.REQUEST_CANCELLED,
-            {
-                operation: "read",
-            }
+            { operation: "read" }
         );
     }
 }
@@ -160,8 +140,6 @@ async function verifyProfileAccess(
         );
     }
 
-    // Fail closed if the session changed during verification.
-
     if (
         session.access_token !==
         latestSession.access_token
@@ -174,11 +152,8 @@ async function verifyProfileAccess(
     }
 
     return {
-
         userId: user.id,
-
         accessToken: latestSession.access_token,
-
     };
 }
 
@@ -217,13 +192,42 @@ function verifySessionConsistency(
 
 
 // ============================================================
-// 5. GET PROFILE
+// 5. PROFILE VERSION VALIDATION
+// ============================================================
+
+function validateProfileVersion(expectedUpdatedAt) {
+
+    if (
+        typeof expectedUpdatedAt !== "string" ||
+        expectedUpdatedAt.trim() === "" ||
+        !Number.isFinite(Date.parse(expectedUpdatedAt))
+    ) {
+
+        const error = new CMSError(
+            CMS_ERROR_CODES.CONFLICT,
+            { operation: "update" }
+        );
+
+        error.message =
+            "The profile version is unavailable or invalid. " +
+            "Refresh the profile before saving changes.";
+
+        throw error;
+    }
+
+    // Preserve the original PostgreSQL timestamp precision.
+    // Do not convert it using new Date().toISOString().
+
+    return expectedUpdatedAt;
+}
+
+
+// ============================================================
+// 6. GET PROFILE
 // ============================================================
 
 export async function getProfile(
-    {
-        signal,
-    } = {}
+    { signal } = {}
 ) {
 
     try {
@@ -237,11 +241,8 @@ export async function getProfile(
         ensureRequestActive(signal);
 
         let query = supabase
-
             .from(TABLE_NAME)
-
             .select(PROFILE_COLUMNS)
-
             .eq("singleton", true);
 
         if (signal) {
@@ -255,19 +256,13 @@ export async function getProfile(
 
         const result = unwrapCMSResponse(
             response,
-            {
-                operation: "read",
-            }
+            { operation: "read" }
         );
-
-        // The singleton profile must already exist.
 
         if (!result.data) {
 
             throw createNotFoundError("read");
         }
-
-        // Revalidate access before returning private data.
 
         const finalAccess =
             await verifyProfileAccess(
@@ -295,10 +290,13 @@ export async function getProfile(
 
 
 // ============================================================
-// 6. UPDATE PROFILE
+// 7. UPDATE PROFILE
 // ============================================================
 
-export async function updateProfile(profileData) {
+export async function updateProfile(
+    profileData,
+    { expectedUpdatedAt } = {}
+) {
 
     let mutationStarted = false;
 
@@ -306,40 +304,37 @@ export async function updateProfile(profileData) {
 
     try {
 
-        // Validate and normalize editable fields only.
-
         const payload = validateProfile(profileData);
+
+        const version = validateProfileVersion(
+            expectedUpdatedAt
+        );
 
         const initialAccess =
             await verifyProfileAccess("update");
 
-        // Never insert or upsert the singleton profile.
+        // Update only when the stored version matches
+        // the version originally loaded by the editor.
 
         mutationStarted = true;
 
         const response = await supabase
-
             .from(TABLE_NAME)
-
             .update(payload)
-
             .eq("singleton", true)
-
+            .eq("updated_at", version)
             .select(PROFILE_COLUMNS)
-
             .maybeSingle();
 
         const result = unwrapCMSResponse(
             response,
-            {
-                operation: "update",
-                requireData: true,
-            }
+            { operation: "update" }
         );
 
-        mutationConfirmed = true;
+        if (result.data) {
 
-        // Verify authorization before returning the record.
+            mutationConfirmed = true;
+        }
 
         const finalAccess =
             await verifyProfileAccess("update");
@@ -350,26 +345,37 @@ export async function updateProfile(profileData) {
             "update"
         );
 
+        // No returned row may indicate a stale version,
+        // a missing profile or a database access restriction.
+
+        if (!result.data) {
+
+            const conflict = new CMSError(
+                CMS_ERROR_CODES.CONFLICT,
+                { operation: "update" }
+            );
+
+            conflict.message =
+                "The profile could not be updated using " +
+                "the loaded version. Refresh the profile " +
+                "and verify the latest information.";
+
+            throw conflict;
+        }
+
         return result.data;
 
     } catch (error) {
 
         const normalized = normalizeCMSError(
             error,
-            {
-                operation: "update",
-            }
+            { operation: "update" }
         );
-
-        // A confirmed write must not be repeated simply
-        // because post-update authorization checks failed.
 
         if (mutationConfirmed) {
 
             normalized.mutationCommitted = true;
-
             normalized.retryable = false;
-
             normalized.outcomeUncertain = false;
 
             normalized.message =
@@ -378,8 +384,6 @@ export async function updateProfile(profileData) {
                 "Restore access and refresh the profile.";
 
         } else if (!mutationStarted) {
-
-            // No database mutation was attempted.
 
             normalized.outcomeUncertain = false;
 
@@ -409,13 +413,10 @@ export async function updateProfile(profileData) {
 
 
 // ============================================================
-// 7. SERVICE EXPORT
+// 8. SERVICE EXPORT
 // ============================================================
 
 export const profileService = Object.freeze({
-
     getProfile,
-
     updateProfile,
-
 });

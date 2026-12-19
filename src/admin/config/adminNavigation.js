@@ -29,7 +29,7 @@ const modules = [
         name: "Profile",
         route: "profile",
         icon: UserRound,
-        enabled: false,
+        enabled: true,
         quickAction: {
             title: "Manage Profile",
             description: "Update personal information",

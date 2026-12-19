@@ -10,6 +10,7 @@ import { ADMIN_NAVIGATION } from "./adminNavigation";
 
 const pageLoaders = Object.freeze({
     dashboard: () => import("../pages/AdminDashboard.jsx"),
+    profile: () => import("../pages/cms/ProfileManagement.jsx"),
 });
 
 
