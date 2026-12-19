@@ -205,6 +205,26 @@ Historical REV-001-F02 is resolved by 128329c; REV-001-F03 implementation resolv
 
 Phase 4 corrections synchronized at e12ef06. Historical review conditions remain open; synchronization is not a retest. Dashboard encoding correction was attempted before commit; verify actual source if needed. Phase 5.1 static assessment and 5.2 design approval are not independent Gemini review. Schedule Phase 5.14 review of actual implemented source, schema-aware payloads, RLS writes, route guards, cascade deletion, async state, validation and regression evidence. Status: NOT RUN. Preserve all prior findings and conditions.
 
+## 8.1 Documentation consistency review — REV-003 (2026-12-20)
+
+Reviewer: ChatGPT  
+Review type: Cross-document SSOT consistency review  
+Scope: The six uploaded Markdown documents only. No application source archive, local Git repository, remote repository or live database was available in this review.
+
+### Findings
+
+| ID | Observation | Severity | Status |
+|---|---|---|---|
+| REV-003-F01 | Phase 5.2.8 status needed to distinguish package preparation from local repository installation and Git synchronization | Medium | RESOLVED IN DOCUMENTATION |
+| REV-003-F02 | Current review date and the scope of the documentation-only review were not consistently stated | Low | RESOLVED IN DOCUMENTATION |
+| REV-003-F03 | Documentation claims must not be interpreted as fresh source, runtime, live database or remote Git verification | Medium | RESOLVED IN DOCUMENTATION |
+
+### Resolution and limitations
+
+The six documents were updated to state that the package was cross-reviewed on 2026-12-20, while local repository installation, Git diff review, commit, push and remote parity remain pending. Historical evidence and findings were preserved.
+
+These are documentation corrections, not application fixes. No security vulnerability was newly confirmed or closed. No independent Gemini review was performed. The updated files must still be checked against the actual repository before synchronization.
+
 ## 9. Standard Independent Review Prompt
 
 Use the following prompt when requesting a technical review from Gemini Pro.

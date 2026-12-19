@@ -34,6 +34,27 @@ Status: design approved; documentation synchronization pending.
 - No application, database or dependency changes; no new runtime tests.
 - Next: 5.3.1 cmsValidation.js after documentation synchronization.
 
+## 1.2 — 2026-12-20: SSOT documentation cross-review
+
+Status: Documentation package prepared; repository installation and Git synchronization pending.
+
+### Changed
+
+- Cross-reviewed the six uploaded SSOT documents for checkpoint, status, evidence and scope consistency.
+- Updated the documented review date and clarified that this session reviewed documentation only.
+- Clarified that Phase 5.2.8 remains open until the files are installed in the local repository, reviewed in Git, committed and pushed.
+- Preserved historical commit references, test outcomes, review findings and deferred security work.
+
+### Verification
+
+- Static documentation checks are recorded in TEST_REPORT.md under TEST-008.
+- No application code, database migration, live database state or Git repository was accessed or changed.
+- No application runtime tests were executed.
+
+### Next Step
+
+- Install the reviewed files under `docs/`, inspect the diff, then commit and push using the actual repository state.
+
 ## 2. Phase 4 — Authentication and Administrative Foundation
 
 Status: Baseline committed and pushed (128329c); historical Phase 4 record

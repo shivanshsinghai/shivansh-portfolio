@@ -380,6 +380,26 @@ Baseline audit: portfolio-v2, e12ef06, clean status, six SSOT documents. Phase 4
 
 Batch lint/build and browser checks at meaningful milestones rather than every minor edit. Critical authorization and data integrity checks remain required. Use controlled test records; destructive production tests require approval. Deferred Phase 4 checks remain open.
 
+## 13.1 Documentation cross-review — TEST-008 (2026-12-20)
+
+Test type: Static documentation consistency and integrity review  
+Source snapshot: Six Markdown files uploaded to this conversation; no Git commit or repository snapshot supplied.
+
+| Test ID | Verification | Actual Result | Status |
+|---|---|---|---|
+| DOC-001 | All six expected SSOT documents available | All six files were readable | PASSED |
+| DOC-002 | UTF-8 decoding | All six files decoded successfully | PASSED |
+| DOC-003 | Markdown code-fence balance | Checked by static script after edits | PASSED |
+| DOC-004 | Phase 5.2.8 checkpoint wording | Updated to distinguish package review from repository synchronization | PASSED |
+| DOC-005 | Historical evidence preservation | Existing historical entries retained; new review notes appended | PASSED |
+| DOC-006 | Source/runtime/Git claim boundary | Explicitly states that no source archive, runtime, live database or Git state was inspected | PASSED |
+
+Limitations:
+- These checks do not validate Markdown rendering on GitHub.
+- They do not verify the actual repository contents or working tree.
+- They do not run ESLint, a production build, browser tests, SQL tests or Supabase security tests.
+- Phase 5.2.8 remains open until repository installation and Git synchronization are completed.
+
 ## 14. Standard Test Execution Template
 
 ### Test ID: TEST-XXX
