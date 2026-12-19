@@ -40,7 +40,7 @@ const modules = [
         name: "Skills",
         route: "skills",
         icon: Code2,
-        enabled: false,
+        enabled: true,
         quickAction: {
             title: "Manage Skills",
             description: "Organize skills and categories",

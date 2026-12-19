@@ -1,3 +1,5 @@
+import { guardAdminLink } from "../../../hooks/useUnsavedChanges";
+
 
 import { ChevronRight, LayoutDashboard } from "lucide-react";
 
@@ -62,6 +64,7 @@ export default function AdminBreadcrumbs() {
 
                         <Link
                             to={DEFAULT_ADMIN_PATH}
+                            onClick={guardAdminLink}
                             className="
                                 inline-flex items-center gap-2
                                 transition-colors

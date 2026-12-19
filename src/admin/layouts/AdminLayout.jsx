@@ -1,3 +1,5 @@
+import { guardAdminLink, confirmAdminNavigation } from "../../hooks/useUnsavedChanges";
+
 
 import { useState } from "react";
 
@@ -55,6 +57,7 @@ export default function AdminLayout() {
   // ====================================================
 
   function openLogoutDialog() {
+    if (!confirmAdminNavigation()) return;
     if (logoutBusy) return;
 
     setLogoutDialogOpen(true);
@@ -257,7 +260,11 @@ export default function AdminLayout() {
                   key={item.name}
                   to={item.path}
                   end
-                  onClick={() => setSidebarOpen(false)}
+                  onClick={(event) => {
+                      if (guardAdminLink(event)) {
+                          setSidebarOpen(false);
+                      }
+                  }}
                   className={({ isActive }) => `
                     flex items-center gap-3
                     px-3 py-3 rounded-xl
@@ -289,7 +296,11 @@ export default function AdminLayout() {
 
           <Link
             to="/"
-            onClick={() => setSidebarOpen(false)}
+            onClick={(event) => {
+                      if (guardAdminLink(event)) {
+                          setSidebarOpen(false);
+                      }
+                  }}
             className="
               flex items-center gap-3
               rounded-xl px-3 py-3

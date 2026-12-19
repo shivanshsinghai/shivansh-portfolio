@@ -1,3 +1,5 @@
+import { useUnsavedChanges } from "../../../hooks/useUnsavedChanges";
+
 
 import {
     useState,
@@ -148,31 +150,7 @@ function ProfileEditor({
     // 4. UNSAVED CHANGES WARNING
     // ========================================================
 
-    useEffect(() => {
-
-        if (!dirty && !submitting) return;
-
-        function handleBeforeUnload(event) {
-
-            event.preventDefault();
-
-            event.returnValue = "";
-        }
-
-        window.addEventListener(
-            "beforeunload",
-            handleBeforeUnload
-        );
-
-        return () => {
-
-            window.removeEventListener(
-                "beforeunload",
-                handleBeforeUnload
-            );
-        };
-
-    }, [dirty, submitting]);
+    useUnsavedChanges(dirty, submitting);
 
 
     // ========================================================

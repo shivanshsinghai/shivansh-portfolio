@@ -238,6 +238,32 @@ export async function runCMSMutation(operation, callback) {
 
 const PAGE_SIZE = 500;
 
+function resolveExpectedVersion(current, expectedUpdatedAt, operation) {
+
+    if (expectedUpdatedAt === undefined) {
+        return current.updated_at;
+    }
+
+    if (
+        typeof expectedUpdatedAt !== "string" ||
+        !Number.isFinite(Date.parse(expectedUpdatedAt)) ||
+        current.updated_at !== expectedUpdatedAt
+    ) {
+        const error = new CMSError(
+            CMS_ERROR_CODES.CONFLICT,
+            { operation }
+        );
+
+        error.message =
+            "This record has changed since it was opened. " +
+            "Refresh the records before continuing.";
+
+        throw error;
+    }
+
+    return expectedUpdatedAt;
+}
+
 export function createCMSResource(
     table,
     columns,
@@ -381,7 +407,7 @@ export function createCMSResource(
     }
 
 
-    async function update(id, data) {
+    async function update(id, data, { expectedUpdatedAt } = {}) {
 
         return runCMSMutation(
             "update",
@@ -390,6 +416,12 @@ export function createCMSResource(
                 const recordId = validateUUID(id);
 
                 const current = await fetchById(recordId);
+
+                const version = resolveExpectedVersion(
+                    current,
+                    expectedUpdatedAt,
+                    "update"
+                );
 
                 const payload = validator(data, {
                     mode: "update",
@@ -401,7 +433,7 @@ export function createCMSResource(
                         .from(table)
                         .update(payload)
                         .eq("id", recordId)
-                        .eq("updated_at", current.updated_at)
+                        .eq("updated_at", version)
                         .select(columns)
                         .maybeSingle()
                 );
@@ -410,7 +442,7 @@ export function createCMSResource(
     }
 
 
-    async function remove(id, beforeDelete) {
+    async function remove(id, beforeDelete, { expectedUpdatedAt } = {}) {
 
         return runCMSMutation(
             "delete",
@@ -419,6 +451,12 @@ export function createCMSResource(
                 const recordId = validateUUID(id);
 
                 const current = await fetchById(recordId);
+
+                const version = resolveExpectedVersion(
+                    current,
+                    expectedUpdatedAt,
+                    "delete"
+                );
 
                 if (beforeDelete) {
                     await beforeDelete(current);
@@ -429,7 +467,7 @@ export function createCMSResource(
                         .from(table)
                         .delete()
                         .eq("id", recordId)
-                        .eq("updated_at", current.updated_at)
+                        .eq("updated_at", version)
                         .select("id")
                         .maybeSingle()
                 );
@@ -528,10 +566,13 @@ export const getCategoryById = categoryResource.getById;
 
 export const createCategory = categoryResource.create;
 
-export const updateCategory = categoryResource.update;
+export const updateCategory = (id, data, options = {}) =>
+    categoryResource.update(id, data, {
+        expectedUpdatedAt: options.expectedUpdatedAt ?? null,
+    });
 
 
-export async function deleteCategory(id) {
+export async function deleteCategory(id, options = {}) {
 
     return categoryResource.remove(
         id,
@@ -551,7 +592,6 @@ export async function deleteCategory(id) {
             );
 
             if (!Number.isSafeInteger(count) || count < 0) {
-
                 throw new CMSError(
                     CMS_ERROR_CODES.UNEXPECTED_ERROR,
                     { operation: "delete" }
@@ -559,7 +599,6 @@ export async function deleteCategory(id) {
             }
 
             if (count > 0) {
-
                 const error = new CMSError(
                     CMS_ERROR_CODES.FOREIGN_KEY_VIOLATION,
                     { operation: "delete" }
@@ -571,6 +610,10 @@ export async function deleteCategory(id) {
 
                 throw error;
             }
+        },
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
         }
     );
 }
@@ -609,10 +652,15 @@ export const getSkillById = skillResource.getById;
 
 export const createSkill = skillResource.create;
 
-export const updateSkill = skillResource.update;
+export const updateSkill = (id, data, options = {}) =>
+    skillResource.update(id, data, {
+        expectedUpdatedAt: options.expectedUpdatedAt ?? null,
+    });
 
-export const deleteSkill = (id) =>
-    skillResource.remove(id);
+export const deleteSkill = (id, options = {}) =>
+    skillResource.remove(id, undefined, {
+        expectedUpdatedAt: options.expectedUpdatedAt ?? null,
+    });
 
 
 // ============================================================
