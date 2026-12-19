@@ -311,6 +311,22 @@ Recovery email delivery (Brevo), expired link rejection and valid reset form wer
 
 SQL result inspection is not a complete API or write-security test. The migration file was listed locally; its exact contents were not audited in this update.
 
+### Phase 4.17 consolidated verification — 2026-12-19
+
+Baseline: 128329c plus four local modified source files. Evidence: developer terminal results and explicit confirmation that all six essential runtime verification checks passed.
+
+| Check | Result |
+|---|---|
+| ESLint | PASSED — zero errors/warnings reported |
+| Production build | PASSED WITH WARNING |
+| Essential runtime verification | 6/6 PASSED — developer-confirmed aggregate |
+| Multiple verified authenticators | NOT RUN / evidence not supplied |
+| Extended password recovery regression | PENDING |
+| Live AAL1 write denial and AAL2 write allowance | PENDING |
+| Post-review Gemini retest | NOT RUN |
+
+Build: 941 ms; 2,751 modules; main JS 752.40 kB, gzip 214.75 kB. Previous build evidence remains historical. No individual runtime evidence is invented from the aggregate confirmation. No independent browser or database execution was performed by ChatGPT. The audit shows a possible dashboard text encoding regression requiring inspection before commit.
+
 ## 12. Public Portfolio Regression Tests
 
 Test Batch: TEST-006
@@ -403,7 +419,7 @@ Record verification after implementing corrections.
 | Production build | Passed with warning |
 | Database migration inspection | Passed |
 | Live database verification | Partial MFA evidence |
-| Authentication regression | Pending evidence reconciliation |
+| Authentication regression | Six essential Phase 4.17 checks reported passed; extended suite pending |
 | Logout verification | Core checks recorded; extended checks deferred |
 | Password recovery verification | Partial evidence |
 | MFA verification | Seven lifecycle checks reported passed; partial database evidence |

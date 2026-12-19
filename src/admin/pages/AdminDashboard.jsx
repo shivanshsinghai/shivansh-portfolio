@@ -1,4 +1,3 @@
-
 import {
     ShieldCheck,
     UserCheck,
@@ -133,6 +132,8 @@ export default function AdminDashboard() {
         isAdmin,
         isAuthenticated,
         canAccessAdmin,
+        assuranceLevel,
+        isMFAVerified,
     } = useAuth();
 
     const environment = import.meta.env.DEV
@@ -504,9 +505,13 @@ export default function AdminDashboard() {
                         "
                     >
 
-                        <Clock3
+                        <ShieldCheck
                             size={20}
-                            className="shrink-0 text-amber-400"
+                            className={`shrink-0 ${
+                                isMFAVerified
+                                    ? "text-emerald-400"
+                                    : "text-amber-400"
+                            }`}
                         />
 
                         <div>
@@ -515,9 +520,25 @@ export default function AdminDashboard() {
                                 Multi-Factor Authentication
                             </p>
 
+                            <p
+                                className={`mt-1 text-xs font-medium ${
+                                    isMFAVerified
+                                        ? "text-emerald-400"
+                                        : "text-amber-400"
+                                }`}
+                            >
+                                {isMFAVerified
+                                    ? "MFA Verified"
+                                    : "MFA Verification Required"}
+                            </p>
+
                             <p className="mt-1 text-xs text-slate-500">
-                                Planned for Step 4.16.
-                                Enforcement is not yet implemented.
+                                Authentication assurance level:{" "}
+                                {assuranceLevel?.toUpperCase() || "Unknown"}
+                            </p>
+
+                            <p className="mt-1 text-xs text-slate-500">
+                                Administrative database operations require AAL2.
                             </p>
 
                         </div>
@@ -576,7 +597,7 @@ export default function AdminDashboard() {
                     </p>
 
                     <p className="mt-3 text-xs font-mono text-violet-400">
-                        PORTFOLIO 2.0 — PHASE 4
+                        PORTFOLIO 2.0 &mdash; PHASE 4
                     </p>
 
                 </div>
@@ -587,7 +608,7 @@ export default function AdminDashboard() {
 
             <footer className="py-4 text-center text-xs text-slate-600">
 
-                © {new Date().getFullYear()} Shivansh Singh.
+                &copy; {new Date().getFullYear()} Shivansh Singh.
                 Portfolio Management System.
 
             </footer>

@@ -625,14 +625,14 @@ These are optimization candidates, not approved implementation changes.
 | Architectural Area | Current Status |
 |---|---|
 | Public portfolio | Existing implementation |
-| React Router integration | Implemented locally |
+| React Router integration | Implemented in committed Phase 4 baseline |
 | Supabase client | Implemented |
 | Database schema | Migration definitions available |
 | Database RLS | Migration definitions available |
-| Authentication service | Implemented locally |
-| Authentication provider | Implemented locally |
-| Protected and guest routes | Implemented locally |
-| Admin dashboard foundation | Implemented locally |
+| Authentication service | Implemented in committed Phase 4 baseline |
+| Authentication provider | Implemented in committed Phase 4 baseline |
+| Protected and guest routes | Implemented in committed Phase 4 baseline |
+| Admin dashboard foundation | Implemented in committed Phase 4 baseline |
 | Logout architecture | Implemented; core runtime checks recorded, extended checks deferred |
 | Password recovery interface | Implemented; partial runtime evidence |
 | TOTP MFA | Implemented; seven lifecycle checks reported passed |
@@ -645,6 +645,19 @@ These are optimization candidates, not approved implementation changes.
 Implementation status does not imply that functional tests have passed.
 
 Refer to `PROGRESS.md` and `TEST_REPORT.md` for current verification status.
+
+### 14.1 Phase 4.17 Architecture Refinements — 2026-12-19
+
+Baseline: 128329c; corrections local pending synchronization.
+
+- `AuthProvider.signIn`: after session/user validation, recheck administrator authorization and request validity before obtaining MFA assurance. Store the revalidated administrator result. This is defense in depth, not evidence of a prior bypass.
+- `AuthProvider.updatePassword`: use `recoveryModeRef.current`, synchronized by `changeRecoveryMode`, rather than captured render state; retain identity checks and global logout after successful password update.
+- `MFAVerify`: load verified TOTP factors; automatically select a sole factor, require selection for multiple factors, revalidate selected factor before challenge, and handle unsuccessful session refresh.
+- `AdminDashboard`: display live MFA verification and assurance level; privileged database operations require AAL2.
+- `Unauthorized` and failed provider sign-in cleanup explicitly use local logout. Existing global logout semantics remain unchanged.
+- Database schema, policies and route architecture unchanged in this correction set. AAL1 identity lookup remains intentional; AAL2 governs privileged management.
+
+Latest build: 2,751 modules; 752.40 kB main JS (214.75 kB gzip), 941 ms; warning threshold still exceeded. Earlier build metrics remain historical. Full multi-factor, recovery and live write-enforcement verification is pending.
 
 ## 15. Architectural Maintenance Rules
 

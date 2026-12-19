@@ -40,7 +40,7 @@ export default function Unauthorized() {
 
         try {
 
-            await signOut();
+            await signOut("local");
 
             navigate("/admin/login", {
                 replace: true,

@@ -24,9 +24,9 @@ Historical entries are reconstructed from available Git history and project reco
 
 Exact historical dates must not be invented.
 
-## 2. Unreleased — Digital Portfolio 2.0
+## 2. Phase 4 — Authentication and Administrative Foundation
 
-Status: Local development
+Status: Baseline committed and pushed (128329c); historical Phase 4 record
 
 Branch: portfolio-v2
 
@@ -104,11 +104,26 @@ SSOT-01 completed on 2026-12-19. Initial documentation commit: c5d12a0. GitHub s
 
 ### Known Limitations
 
-- Phase 4 source changes remain uncommitted.
+- Phase 4 baseline committed; subsequent review corrections tracked below.
 - Full administrative CMS functionality is not yet implemented.
 - Full recovery regression, database write-denial tests and independent review remain outstanding.
 - Dynamic public portfolio data integration remains pending verification and development.
 - Main JavaScript bundle exceeds the configured build warning threshold.
+
+### Phase 4.17 — Independent Review Corrections (2026-12-19)
+
+Status: Unreleased; local changes on portfolio-v2, based on 128329c.
+
+- Added administrator revalidation and request validity check before MFA assurance retrieval.
+- Synchronized recovery state through a reference for password updates.
+- Added verified authenticator loading, selection, revalidation and refresh-failure feedback.
+- Replaced obsolete dashboard MFA placeholder with current verification and assurance status.
+- Made local logout explicit in unauthorized access and failed sign-in cleanup.
+- Applied provider formatting/lint corrections.
+- Recorded Gemini independent review and updated all six SSOT documents.
+- Lint and build passed; six essential runtime checks user-confirmed. Build: 941 ms, 2,751 modules, 752.40 kB main JS / 214.75 kB gzip.
+
+Outstanding: extended recovery and multiple-factor tests, live database write enforcement, trusted enrollment/lost-factor procedure, bundle optimization and final synchronization. Audit also shows possible dashboard character-encoding regression; inspect and correct before committing.
 
 ## 3. Phase 3 — Database Architecture and Security
 

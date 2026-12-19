@@ -1,11 +1,4 @@
-
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 
 import { AuthContext } from "./AuthContext";
 import { authService } from "../services/authService";
@@ -45,9 +38,7 @@ function readLogoutIntent() {
 // ============================================
 
 export function AuthProvider({ children }) {
-  const [authState, setAuthState] = useState(
-    EMPTY_AUTH_STATE
-  );
+  const [authState, setAuthState] = useState(EMPTY_AUTH_STATE);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -57,11 +48,10 @@ export function AuthProvider({ children }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [isRecoveryMode, setIsRecoveryMode] = useState(
-    () => sessionStorage.getItem(RECOVERY_KEY) === "true"
+    () => sessionStorage.getItem(RECOVERY_KEY) === "true",
   );
 
-  const [logoutScope, setLogoutScope] =
-    useState(readLogoutIntent);
+  const [logoutScope, setLogoutScope] = useState(readLogoutIntent);
 
   const [logoutError, setLogoutError] = useState(null);
 
@@ -75,6 +65,7 @@ export function AuthProvider({ children }) {
   const pendingEventRef = useRef(false);
   const authStateRef = useRef(EMPTY_AUTH_STATE);
   const logoutIntentRef = useRef(logoutScope);
+  const recoveryModeRef = useRef(isRecoveryMode);
 
   // ============================================
   // AUTHENTICATION STATE HELPERS
@@ -93,6 +84,8 @@ export function AuthProvider({ children }) {
   }, [updateAuthState]);
 
   const changeRecoveryMode = useCallback((enabled) => {
+    recoveryModeRef.current = enabled;
+
     if (enabled) {
       sessionStorage.setItem(RECOVERY_KEY, "true");
     } else {
@@ -186,33 +179,24 @@ export function AuthProvider({ children }) {
         if (!isCurrent()) return false;
 
         if (!user || user.id !== session.user?.id) {
-          throw new Error(
-            "Unable to verify the authenticated user."
-          );
+          throw new Error("Unable to verify the authenticated user.");
         }
 
-        const isAdmin =
-          await authService.checkAdminAccess();
+        const isAdmin = await authService.checkAdminAccess();
 
         if (!isCurrent()) return false;
 
-        const latestSession =
-          await authService.getSession();
+        const latestSession = await authService.getSession();
 
         if (!isCurrent()) return false;
 
-        if (
-          !latestSession ||
-          latestSession.user?.id !== user.id
-        ) {
+        if (!latestSession || latestSession.user?.id !== user.id) {
           clearAuthState();
 
           return false;
         }
 
-        const assurance = isAdmin
-          ? await mfaService.getAssuranceLevel()
-          : null;
+        const assurance = isAdmin ? await mfaService.getAssuranceLevel() : null;
 
         if (!isCurrent()) return false;
 
@@ -229,10 +213,7 @@ export function AuthProvider({ children }) {
         if (isCurrent()) {
           clearAuthState();
 
-          setError(
-            authError.message ||
-              "Unable to verify authentication."
-          );
+          setError(authError.message || "Unable to verify authentication.");
         }
 
         return false;
@@ -243,11 +224,7 @@ export function AuthProvider({ children }) {
         }
       }
     },
-    [
-      clearAuthState,
-      changeRecoveryMode,
-      updateAuthState,
-    ]
+    [clearAuthState, changeRecoveryMode, updateAuthState],
   );
 
   // ============================================
@@ -261,9 +238,7 @@ export function AuthProvider({ children }) {
       }
 
       if (operationRef.current) {
-        throw new Error(
-          "Another authentication operation is running."
-        );
+        throw new Error("Another authentication operation is running.");
       }
 
       operationRef.current = "signOut";
@@ -282,13 +257,10 @@ export function AuthProvider({ children }) {
 
         await authService.signOut(scope);
 
-        const remainingSession =
-          await authService.getSession();
+        const remainingSession = await authService.getSession();
 
         if (remainingSession) {
-          throw new Error(
-            "A local authentication session still exists."
-          );
+          throw new Error("A local authentication session still exists.");
         }
 
         clearAuthState();
@@ -300,20 +272,15 @@ export function AuthProvider({ children }) {
         clearAuthState();
 
         if (mountedRef.current) {
-          setLogoutScope(
-            logoutIntentRef.current || scope
-          );
+          setLogoutScope(logoutIntentRef.current || scope);
 
           setLogoutError(
             "Unable to confirm logout. " +
               "Administrator access remains locked. " +
-              "Please reconnect and retry."
+              "Please reconnect and retry.",
           );
 
-          setError(
-            authError.message ||
-              "Unable to complete logout."
-          );
+          setError(authError.message || "Unable to complete logout.");
         }
 
         throw authError;
@@ -327,12 +294,7 @@ export function AuthProvider({ children }) {
         }
       }
     },
-    [
-      clearAuthState,
-      changeRecoveryMode,
-      saveLogoutIntent,
-      clearLogoutIntent,
-    ]
+    [clearAuthState, changeRecoveryMode, saveLogoutIntent, clearLogoutIntent],
   );
 
   // ============================================
@@ -358,84 +320,81 @@ export function AuthProvider({ children }) {
 
     let timerId = null;
 
-    const subscription = authService.onAuthStateChange(
-      (event, session) => {
-        if (!mountedRef.current) return;
+    const subscription = authService.onAuthStateChange((event, session) => {
+      if (!mountedRef.current) return;
 
-        if (timerId !== null) {
-          clearTimeout(timerId);
-          timerId = null;
-        }
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
 
-        if (logoutIntentRef.current) {
-          requestIdRef.current += 1;
-
-          clearAuthState();
-          setIsRefreshing(false);
-
-          if (operationRef.current !== "signOut") {
-            setLoading(false);
-
-            setLogoutError(
-              "A previous logout is unfinished. " +
-                "Please retry to complete it."
-            );
-          }
-
-          return;
-        }
-
-        if (event === "PASSWORD_RECOVERY") {
-          changeRecoveryMode(true);
-        }
-
-        if (event === "SIGNED_OUT" || !session) {
-          requestIdRef.current += 1;
-
-          clearAuthState();
-          changeRecoveryMode(false);
-
-          setLoading(false);
-          setIsRefreshing(false);
-
-          return;
-        }
-
-        if (operationRef.current) {
-          pendingEventRef.current = true;
-
-          return;
-        }
-
-        const existingState = authStateRef.current;
-
-        const sameUser =
-          existingState.user?.id === session.user?.id;
-
-        const background =
-          sameUser &&
-          existingState.isAdmin === true &&
-          event !== "PASSWORD_RECOVERY";
-
+      if (logoutIntentRef.current) {
         requestIdRef.current += 1;
 
-        if (!background) {
-          clearAuthState();
-          setLoading(true);
+        clearAuthState();
+        setIsRefreshing(false);
+
+        if (operationRef.current !== "signOut") {
+          setLoading(false);
+
+          setLogoutError(
+            "A previous logout is unfinished. " +
+              "Please retry to complete it.",
+          );
         }
 
-        // Execute Supabase requests outside
-        // the authentication event callback.
-
-        timerId = setTimeout(() => {
-          timerId = null;
-
-          if (mountedRef.current) {
-            void refreshAuth({ background });
-          }
-        }, 0);
+        return;
       }
-    );
+
+      if (event === "PASSWORD_RECOVERY") {
+        changeRecoveryMode(true);
+      }
+
+      if (event === "SIGNED_OUT" || !session) {
+        requestIdRef.current += 1;
+
+        clearAuthState();
+        changeRecoveryMode(false);
+
+        setLoading(false);
+        setIsRefreshing(false);
+
+        return;
+      }
+
+      if (operationRef.current) {
+        pendingEventRef.current = true;
+
+        return;
+      }
+
+      const existingState = authStateRef.current;
+
+      const sameUser = existingState.user?.id === session.user?.id;
+
+      const background =
+        sameUser &&
+        existingState.isAdmin === true &&
+        event !== "PASSWORD_RECOVERY";
+
+      requestIdRef.current += 1;
+
+      if (!background) {
+        clearAuthState();
+        setLoading(true);
+      }
+
+      // Execute Supabase requests outside
+      // the authentication event callback.
+
+      timerId = setTimeout(() => {
+        timerId = null;
+
+        if (mountedRef.current) {
+          void refreshAuth({ background });
+        }
+      }, 0);
+    });
 
     return () => {
       mountedRef.current = false;
@@ -447,11 +406,7 @@ export function AuthProvider({ children }) {
 
       subscription.unsubscribe();
     };
-  }, [
-    refreshAuth,
-    clearAuthState,
-    changeRecoveryMode,
-  ]);
+  }, [refreshAuth, clearAuthState, changeRecoveryMode]);
 
   // ============================================
   // RECONCILE DEFERRED AUTHENTICATION EVENTS
@@ -462,13 +417,9 @@ export function AuthProvider({ children }) {
 
     pendingEventRef.current = false;
 
-    if (
-      mountedRef.current &&
-      !logoutIntentRef.current
-    ) {
+    if (mountedRef.current && !logoutIntentRef.current) {
       void refreshAuth({
-        background:
-          authStateRef.current.isAdmin === true,
+        background: authStateRef.current.isAdmin === true,
       });
     }
   }, [refreshAuth]);
@@ -480,15 +431,11 @@ export function AuthProvider({ children }) {
   const signIn = useCallback(
     async (email, password) => {
       if (logoutIntentRef.current) {
-        throw new Error(
-          "Complete the pending logout before signing in."
-        );
+        throw new Error("Complete the pending logout before signing in.");
       }
 
       if (operationRef.current) {
-        throw new Error(
-          "Another authentication operation is running."
-        );
+        throw new Error("Another authentication operation is running.");
       }
 
       operationRef.current = "signIn";
@@ -502,16 +449,11 @@ export function AuthProvider({ children }) {
       clearAuthState();
 
       try {
-        const result = await authService.signIn(
-          email,
-          password
-        );
+        const result = await authService.signIn(email, password);
 
-        const user =
-          await authService.getCurrentUser();
+        const user = await authService.getCurrentUser();
 
-        const session =
-          await authService.getSession();
+        const session = await authService.getSession();
 
         if (
           !user ||
@@ -519,29 +461,31 @@ export function AuthProvider({ children }) {
           user.id !== session.user?.id ||
           user.id !== result.user?.id
         ) {
-          throw new Error(
-            "Unable to verify the current session."
-          );
+          throw new Error("Unable to verify the current session.");
         }
 
-        if (
-          !mountedRef.current ||
-          requestId !== requestIdRef.current
-        ) {
-          throw new Error(
-            "Authentication state changed during login."
-          );
+        if (!mountedRef.current || requestId !== requestIdRef.current) {
+          throw new Error("Authentication state changed during login.");
         }
 
-        const assurance =
-          await mfaService.getAssuranceLevel();
+        // Revalidate administrator authorization
+        const isAdmin = await authService.checkAdminAccess();
 
-        if (
-          !mountedRef.current ||
-          requestId !== requestIdRef.current
-        ) {
+        if (!isAdmin) {
+          throw new Error("Access denied. Administrator privileges required.");
+        }
+
+        // Ensure the authentication operation is still valid
+        if (!mountedRef.current || requestId !== requestIdRef.current) {
+          throw new Error("Authentication state changed during authorization.");
+        }
+
+        // Retrieve MFA assurance for authorized administrators
+        const assurance = await mfaService.getAssuranceLevel();
+
+        if (!mountedRef.current || requestId !== requestIdRef.current) {
           throw new Error(
-            "Authentication state changed during MFA verification."
+            "Authentication state changed during MFA verification.",
           );
         }
 
@@ -550,7 +494,7 @@ export function AuthProvider({ children }) {
         updateAuthState({
           user,
           session,
-          isAdmin: result.isAdmin === true,
+          isAdmin,
           assuranceLevel: assurance.currentLevel,
           nextAssuranceLevel: assurance.nextLevel,
         });
@@ -558,7 +502,7 @@ export function AuthProvider({ children }) {
         return result;
       } catch (authError) {
         try {
-          await authService.signOut();
+          await authService.signOut("local");
         } catch {
           try {
             saveLogoutIntent("local");
@@ -570,8 +514,7 @@ export function AuthProvider({ children }) {
             setLogoutScope("local");
 
             setLogoutError(
-              "Session cleanup is incomplete. " +
-                "Please retry logout."
+              "Session cleanup is incomplete. " + "Please retry logout.",
             );
           }
         }
@@ -579,9 +522,7 @@ export function AuthProvider({ children }) {
         if (mountedRef.current) {
           clearAuthState();
 
-          setError(
-            authError.message || "Unable to sign in."
-          );
+          setError(authError.message || "Unable to sign in.");
         }
 
         throw authError;
@@ -602,7 +543,7 @@ export function AuthProvider({ children }) {
       updateAuthState,
       saveLogoutIntent,
       reconcilePendingEvents,
-    ]
+    ],
   );
 
   // ============================================
@@ -612,34 +553,22 @@ export function AuthProvider({ children }) {
   const resetPassword = useCallback(
     async (email) => {
       const normalizedEmail =
-        typeof email === "string"
-          ? email.trim().toLowerCase()
-          : "";
+        typeof email === "string" ? email.trim().toLowerCase() : "";
 
-      if (
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
-      ) {
-        throw new Error(
-          "Please enter a valid email address."
-        );
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        throw new Error("Please enter a valid email address.");
       }
 
       if (logoutIntentRef.current) {
-        throw new Error(
-          "Complete the pending logout first."
-        );
+        throw new Error("Complete the pending logout first.");
       }
 
       if (operationRef.current) {
-        throw new Error(
-          "Another authentication operation is running."
-        );
+        throw new Error("Another authentication operation is running.");
       }
 
       if (authStateRef.current.session) {
-        throw new Error(
-          "Sign out before requesting password recovery."
-        );
+        throw new Error("Sign out before requesting password recovery.");
       }
 
       operationRef.current = "resetPassword";
@@ -652,9 +581,7 @@ export function AuthProvider({ children }) {
         return true;
       } catch (authError) {
         if (mountedRef.current) {
-          setError(
-            "Unable to process the recovery request."
-          );
+          setError("Unable to process the recovery request.");
         }
 
         throw authError;
@@ -666,7 +593,7 @@ export function AuthProvider({ children }) {
         }
       }
     },
-    [reconcilePendingEvents]
+    [reconcilePendingEvents],
   );
 
   // ============================================
@@ -676,33 +603,23 @@ export function AuthProvider({ children }) {
   const updatePassword = useCallback(
     async (newPassword) => {
       if (logoutIntentRef.current) {
-        throw new Error(
-          "Complete the pending logout first."
-        );
+        throw new Error("Complete the pending logout first.");
       }
 
       if (operationRef.current) {
-        throw new Error(
-          "Another authentication operation is running."
-        );
+        throw new Error("Another authentication operation is running.");
       }
 
-      if (!isRecoveryMode) {
+      if (!recoveryModeRef.current) {
         throw new Error(
           "A password recovery session is required."
         );
       }
 
-      const expectedUserId =
-        authStateRef.current.user?.id;
+      const expectedUserId = authStateRef.current.user?.id;
 
-      if (
-        !expectedUserId ||
-        !authStateRef.current.isAdmin
-      ) {
-        throw new Error(
-          "Invalid administrator recovery session."
-        );
+      if (!expectedUserId || !authStateRef.current.isAdmin) {
+        throw new Error("Invalid administrator recovery session.");
       }
 
       operationRef.current = "updatePassword";
@@ -712,11 +629,9 @@ export function AuthProvider({ children }) {
       setIsRefreshing(false);
 
       try {
-        const session =
-          await authService.getSession();
+        const session = await authService.getSession();
 
-        const user =
-          await authService.getCurrentUser();
+        const user = await authService.getCurrentUser();
 
         if (
           !session ||
@@ -724,27 +639,19 @@ export function AuthProvider({ children }) {
           user.id !== expectedUserId ||
           session.user?.id !== expectedUserId
         ) {
-          throw new Error(
-            "Recovery session is invalid or expired."
-          );
+          throw new Error("Recovery session is invalid or expired.");
         }
 
-        const isAdmin =
-          await authService.checkAdminAccess();
+        const isAdmin = await authService.checkAdminAccess();
 
         if (!isAdmin) {
-          throw new Error(
-            "Administrator access is required."
-          );
+          throw new Error("Administrator access is required.");
         }
 
-        const updatedUser =
-          await authService.updatePassword(newPassword);
+        const updatedUser = await authService.updatePassword(newPassword);
 
         if (updatedUser?.id !== expectedUserId) {
-          throw new Error(
-            "Unable to confirm the password update."
-          );
+          throw new Error("Unable to confirm the password update.");
         }
       } catch (authError) {
         if (mountedRef.current) {
@@ -762,49 +669,37 @@ export function AuthProvider({ children }) {
 
       return true;
     },
-    [isRecoveryMode, signOut]
+    [signOut],
   );
 
   // ============================================
   // DERIVED AUTHENTICATION STATE
   // ============================================
 
-  const {
-    user,
-    session,
-    isAdmin,
-    assuranceLevel,
-    nextAssuranceLevel,
-  } = authState;
+  const { user, session, isAdmin, assuranceLevel, nextAssuranceLevel } =
+    authState;
 
-  const isMFAVerified =
-    assuranceLevel === "aal2";
+  const isMFAVerified = assuranceLevel === "aal2";
 
   const requiresMFAEnrollment =
-    isAdmin &&
-    assuranceLevel === "aal1" &&
-    nextAssuranceLevel === "aal1";
+    isAdmin && assuranceLevel === "aal1" && nextAssuranceLevel === "aal1";
 
   const requiresMFAVerification =
-    isAdmin &&
-    assuranceLevel === "aal1" &&
-    nextAssuranceLevel === "aal2";
+    isAdmin && assuranceLevel === "aal1" && nextAssuranceLevel === "aal2";
 
   const logoutPending = Boolean(logoutScope);
 
-  const isAuthenticated = Boolean(
-    user && session
-  );
+  const isAuthenticated = Boolean(user && session);
 
   const canAccessAdmin = Boolean(
     isAuthenticated &&
-      isAdmin &&
-      isMFAVerified &&
-      !loading &&
-      !isSigningIn &&
-      !isSigningOut &&
-      !isRecoveryMode &&
-      !logoutPending
+    isAdmin &&
+    isMFAVerified &&
+    !loading &&
+    !isSigningIn &&
+    !isSigningOut &&
+    !isRecoveryMode &&
+    !logoutPending,
   );
 
   // ============================================
@@ -879,16 +774,12 @@ export function AuthProvider({ children }) {
       isMFAVerified,
       requiresMFAEnrollment,
       requiresMFAVerification,
-    ]
+    ],
   );
 
   // ============================================
   // PROVIDER
   // ============================================
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

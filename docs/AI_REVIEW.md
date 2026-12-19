@@ -179,25 +179,27 @@ New review candidates are not confirmed vulnerabilities. Independent Gemini revi
 
 ## 8. Independent Gemini Review Register
 
-Current Status: PENDING
+Review date: 2026-12-19. Reviewer: Gemini Pro. Verdict: APPROVED WITH CONDITIONS.
 
-No independent Gemini Pro review has been recorded as part of the SSOT establishment milestone.
+Branch: portfolio-v2. Reviewed commit: `128329cf82dae9b7d59f02ea1b00391019c37713`.
 
-Future reviews must identify:
+Evidence: 35-file consolidated static source package. REV-GAP-001 resolved for static inspection only. No live runtime, remote or database parity verification by Gemini; package-lock.json and public component internals excluded.
 
-- Review date.
-- Development milestone.
-- Git branch and commit.
-- Uncommitted source changes, if applicable.
-- Reviewed files.
-- Review findings.
-- Supporting evidence.
-- Proposed severity.
-- Recommended corrections.
-- Developer decision.
-- Verification results.
+| Finding | Severity proposed by Gemini | Disposition |
+|---|---|---|
+| REV-P4-001 | High | Defensive revalidation implemented; existing service already rejects non-admins, so prior bypass not established |
+| REV-P4-002 | High | Recovery reference implemented; stale-closure failure not reproduced; extended recovery verification open |
+| REV-P4-003 | Medium | Factor selection implemented; multiple-factor runtime verification open |
+| REV-P4-004 | Low | Obsolete dashboard MFA text replaced with live status |
+| REV-P4-005 | Low | Explicit local scope implemented in provider cleanup and Unauthorized; default scope was already local |
 
-Gemini recommendations must be independently evaluated before implementation.
+Administrator identity lookup at AAL1 is intentional and necessary before MFA; do not blindly apply AAL2 to admin_users identity checks. Privileged management policies require AAL2. No new migration was made for these corrections.
+
+ChatGPT inspected the baseline and latest local diff. Six essential runtime checks reported passed by developer; lint/build passed. This is not a fresh Gemini retest or production certification.
+
+Remaining conditions: full recovery and logout regression, multiple verified authenticators, trusted enrollment and lost-factor recovery, live migration parity and AAL1/AAL2 write tests, bundle optimization. Review possible dashboard encoding regression shown in the latest diff before commit.
+
+Historical REV-001-F02 is resolved by 128329c; REV-001-F03 implementation resolved with runtime evidence still incomplete. Other historical findings retain their recorded scope.
 
 ## 9. Standard Independent Review Prompt
 

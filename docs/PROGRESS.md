@@ -9,32 +9,25 @@
 | Development Branch | portfolio-v2 |
 | Production Branch | main (deployment mapping pending verification) |
 | Current Development Phase | Phase 4 |
-| Current Development Step | Phase 4 closeout — Step 10.4 SSOT update |
-| Parallel Milestone | SSOT-01 completed; Phase 4 documentation refresh |
+| Current Development Step | Step 4.17.7 — SSOT documentation |
+| Parallel Milestone | SSOT-01 completed; Phase 4.17 review closeout |
 | Project Status | Active Development |
-| Baseline Date | 2026-12-18 |
+| Baseline Date | 2026-12-19 |
 
 ## 2. Git Repository Baseline
 
-Repository:
+Repository: https://github.com/shivanshsinghai/shivansh-portfolio
 
-https://github.com/shivanshsinghai/shivansh-portfolio
+Last confirmed synchronized application commit: `128329cf82dae9b7d59f02ea1b00391019c37713`
 
-Last verified committed baseline:
-
-`a718c215b150cf45ef0e9bee0421ba343c96d3a8`
-
-Commit description:
-
-Phase 3 - Implement PostgreSQL schema, RLS security and portfolio data migration
+Commit: feat: complete phase 4 admin authentication, recovery and MFA
 
 ### Working Tree Status
 
-- Phase 3 is committed and was synchronized with origin/portfolio-v2 at the time of the audit.
-- Phase 4 implementation exists in the local working tree.
-- Phase 4 changes remain uncommitted.
-- SSOT documentation was committed in c5d12a0 and finalized in 34d2648; Phase 4 source and migration remain local.
-- Existing Phase 4 changes must be preserved during documentation development.
+- Phase 4 baseline committed and pushed; HEAD and origin matched at the previous synchronization check.
+- Latest audit (2026-12-19 13:07:06) shows four modified source files: AdminDashboard.jsx, MFAVerify.jsx, Unauthorized.jsx and AuthProvider.jsx.
+- Phase 4.17 corrections and this documentation update are not yet committed. Recheck remote and staged changes in Step 4.17.8.
+- Historical Phase 3 baseline: a718c21; SSOT commits: c5d12a0 and 34d2648.
 
 ## 3. Development Status Definitions
 
@@ -177,17 +170,33 @@ The inspected source contains:
 - Local and global logout scopes.
 - Pending logout state.
 - Logout retry functionality.
-- Password recovery page foundation.
+- Password recovery lifecycle and TOTP MFA enforcement.
+- Administrator revalidation, recovery-state reference and MFA factor selection.
 
 ### 8.3 Current Development Resume Point
 
-Step 10.4 — update six SSOT documents, then review staged changes and commit/push Phase 4 on portfolio-v2. Do not repeat implemented authentication work.
+Step 4.17.7 — prepare and install updated SSOT files; then Step 4.17.8 commit/push. Do not repeat implemented authentication work.
 
 ### 8.4 Password Recovery and MFA Status
 
 Recovery UI/provider and Brevo SMTP implemented. Email delivery, expired link handling and valid reset form observed; final password-change/login evidence incomplete. Seven MFA lifecycle checks reported passed by developer. Ten live admin policies reference the MFA helper in both conditions; AAL2 private read returned one record. Local migration file exists; exact migration/live parity and full RLS regression remain to be reviewed.
 
 Phase 4 remains in closeout, not production-certified.
+
+### 8.5 Phase 4.17 — Independent Review Corrections
+
+| Step | Work | Status |
+|---|---|---|
+| 4.17.1 | Revalidate administrator authorization before MFA | IMPLEMENTED |
+| 4.17.2 | Reference-backed recovery state | IMPLEMENTED |
+| 4.17.3 | Verified authenticator selection and refresh handling | IMPLEMENTED |
+| 4.17.4 | Dynamic dashboard MFA status | IMPLEMENTED |
+| 4.17.5 | Explicit local logout scope | IMPLEMENTED |
+| 4.17.6 | Consolidated verification | PASSED — six runtime checks user-confirmed; lint/build passed |
+| 4.17.7 | SSOT documentation | IN PROGRESS — replacement files prepared; installation pending |
+| 4.17.8 | Commit and push | PENDING |
+
+Phase 5 administrative dashboard and CMS development follows synchronization. Extended security and production verification remain open.
 
 ## 9. SSOT Documentation Milestone
 
@@ -244,14 +253,14 @@ Detailed test evidence belongs in TEST_REPORT.md.
 | ID | Issue | Priority | Status |
 |---|---|---|---|
 | TD-001 | Main JavaScript bundle exceeds Vite's 500 kB warning threshold | Medium | OPEN |
-| TD-002 | Phase 4 implementation remains uncommitted | High | OPEN |
+| TD-002 | Original Phase 4 implementation uncommitted | High | RESOLVED — 128329c; review corrections pending separate commit |
 | TD-003 | Password recovery implementation incomplete (original finding) | High | RESOLVED — final runtime evidence pending |
 | TD-004 | Extended logout runtime verification remains outstanding | High | OPEN |
 | TD-005 | Additional environment file ignore rules require review | Medium | OPEN |
 | TD-006 | No automated test script is configured in package.json | Medium | OPEN |
 | TD-007 | Live database security state requires independent revalidation | High | OPEN |
 
-The latest audited production build generated a main JavaScript bundle of approximately 750.27 kB.
+The latest audited production build generated a main JavaScript bundle of approximately 752.40 kB.
 
 The bundle warning does not represent a production build failure.
 
@@ -261,9 +270,9 @@ Technical debt must be addressed at an appropriate development milestone without
 
 Immediate priority:
 
-- Review refreshed SSOT and staged Phase 4 changes.
-- Commit and push approved changes; obtain independent Gemini review and resolve blocking findings.
-- Preserve deferred verification and confirm next approved roadmap checkpoint.
+- Install refreshed SSOT and review staged Phase 4.17 changes.
+- Commit and push approved corrections; verify local/remote parity.
+- Resume Phase 5 dashboard and CMS development; preserve deferred verification.
 
 Subsequent development areas:
 
@@ -291,10 +300,10 @@ COMPLETED — 2026-12-19.
 
 ### Next Action
 
-Review Phase 4 documentation and staged changes before commit.
+Install Phase 4.17 documentation and review staged changes before commit.
 ### Application Development Resume Point
 
-Phase 4 closeout — Step 10.4, then commit and push.
+Step 4.17.8 after documentation installation; then Phase 5.
 
 ### Important Instructions for AI Assistants
 

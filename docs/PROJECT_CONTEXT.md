@@ -296,17 +296,17 @@ Commit and push status must be recorded separately.
 
 Updated: 2026-12-19
 
-- Development branch: `portfolio-v2`; latest confirmed HEAD and origin reference: `34d2648` (SSOT handoff).
-- Last committed application baseline: Phase 3, `a718c21`.
-- Phase 4 authentication, logout, recovery and TOTP MFA implemented locally; commit pending.
-- Brevo SMTP configured for recovery email; credentials remain outside Git.
-- Ten live administrative policies now reference `private.is_mfa_admin()`; identity checks remain separate.
-- Seven MFA lifecycle checks reported passed by developer; AAL2 private-read result observed.
-- Lint and build passed; bundle warning remains.
-- SSOT-01 completed; current documentation refresh precedes staged review and commit.
-- Deferred runtime checks and independent review remain outstanding; production readiness is not established.
+- Development branch: `portfolio-v2`; last confirmed synchronized application commit: `128329cf82dae9b7d59f02ea1b00391019c37713`.
+- Phase 4 authentication, logout, password recovery and TOTP MFA implementation committed and pushed.
+- Phase 4.17 independent review corrections implemented locally in four source files; synchronization pending Step 4.17.8.
+- Gemini static review: APPROVED WITH CONDITIONS; five findings addressed through corrections or defensive hardening.
+- Latest lint and build passed; six essential runtime checks reported passed by developer.
+- Brevo SMTP configured; do not store credentials in Git.
+- Ten administrative policies require AAL2; AAL1 administrator identity checks remain separate.
+- SSOT-01 completed. Current checkpoint: Step 4.17.7 documentation preparation, then 4.17.8 commit/push before Phase 5.
+- Extended recovery, multiple-factor, live database write and production checks remain outstanding. Production readiness is not established.
 
-Refer to PROGRESS.md and TEST_REPORT.md for current evidence.
+Refer to PROGRESS.md and TEST_REPORT.md for evidence.
 
 ## 14. Documentation Maintenance
 
