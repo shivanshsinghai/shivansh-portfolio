@@ -24,6 +24,16 @@ Historical entries are reconstructed from available Git history and project reco
 
 Exact historical dates must not be invented.
 
+## 1.1 Phase 5.2 — Architecture planning (2026-12-19)
+
+Status: design approved; documentation synchronization pending.
+
+- Completed static architecture assessment and approved seven planning areas: dashboard, folder structure, reusable UI, services, routing, validation/errors and implementation sequence.
+- Recorded Phase 5 roadmap and scope boundaries in SSOT.
+- Reconciled stale Phase 4 checkpoint with e12ef06; preserved historical evidence and open security conditions.
+- No application, database or dependency changes; no new runtime tests.
+- Next: 5.3.1 cmsValidation.js after documentation synchronization.
+
 ## 2. Phase 4 — Authentication and Administrative Foundation
 
 Status: Baseline committed and pushed (128329c); historical Phase 4 record
@@ -112,7 +122,7 @@ SSOT-01 completed on 2026-12-19. Initial documentation commit: c5d12a0. GitHub s
 
 ### Phase 4.17 — Independent Review Corrections (2026-12-19)
 
-Status: Unreleased; local changes on portfolio-v2, based on 128329c.
+Status: Committed and synchronized at e12ef06; based on 128329c.
 
 - Added administrator revalidation and request validity check before MFA assurance retrieval.
 - Synchronized recovery state through a reference for password updates.

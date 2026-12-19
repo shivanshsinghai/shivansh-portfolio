@@ -648,7 +648,7 @@ Refer to `PROGRESS.md` and `TEST_REPORT.md` for current verification status.
 
 ### 14.1 Phase 4.17 Architecture Refinements — 2026-12-19
 
-Baseline: 128329c; corrections local pending synchronization.
+Historical baseline: 128329c; corrections subsequently synchronized at e12ef06.
 
 - `AuthProvider.signIn`: after session/user validation, recheck administrator authorization and request validity before obtaining MFA assurance. Store the revalidated administrator result. This is defense in depth, not evidence of a prior bypass.
 - `AuthProvider.updatePassword`: use `recoveryModeRef.current`, synchronized by `changeRecoveryMode`, rather than captured render state; retain identity checks and global logout after successful password update.
@@ -658,6 +658,88 @@ Baseline: 128329c; corrections local pending synchronization.
 - Database schema, policies and route architecture unchanged in this correction set. AAL1 identity lookup remains intentional; AAL2 governs privileged management.
 
 Latest build: 2,751 modules; 752.40 kB main JS (214.75 kB gzip), 941 ms; warning threshold still exceeded. Earlier build metrics remain historical. Full multi-factor, recovery and live write-enforcement verification is pending.
+
+## 14.2 Approved Phase 5 CMS design — 2026-12-19
+
+Planning only; the existing directory tree above remains the implemented baseline. Create files progressively, not empty scaffolds. Proposed additions (36 files, estimate):
+
+```text
+src/
+  admin/
+    components/common/
+      PageHeader.jsx, StatCard.jsx, DataTable.jsx, SearchBar.jsx
+      StatusBadge.jsx, LoadingState.jsx, EmptyState.jsx, ErrorState.jsx
+      ConfirmDialog.jsx, FormField.jsx, FormActions.jsx, OperationFeedback.jsx
+    pages/cms/
+      ProfileManagement.jsx, SkillsManagement.jsx, EducationManagement.jsx
+      CertificationsManagement.jsx, ProjectsManagement.jsx, PublicationsManagement.jsx
+    forms/
+      ProfileForm.jsx, SkillCategoryForm.jsx, SkillForm.jsx, EducationForm.jsx
+      TrainingForm.jsx, CertificationForm.jsx, ProjectForm.jsx, PublicationForm.jsx
+  services/cms/
+    dashboardService.js, profileService.js, skillsService.js
+    educationService.js, certificationsService.js, projectsService.js
+    publicationsService.js
+  hooks/useCMSResource.js
+  utils/cmsValidation.js
+  utils/cmsErrors.js
+```
+
+Modify existing AdminLayout.jsx, AdminDashboard.jsx and AppRoutes.jsx; preserve authentication, MFA, logout, Supabase client and public static modules. No new schema or dependency planned.
+
+### Dashboard and reusable UI
+
+Dark responsive dashboard consistent with existing styling; sidebar Dashboard, Profile, Skills, Education, Certifications, Projects, Publications, Messages, Settings. Real counts for projects, skills, certificates, education, training, publications, published projects and unread messages (verify message schema/access; management deferred). No hardcoded counts; unavailable counts must not masquerade as zero. Quick actions only enabled when corresponding modules exist. Retain live authentication, session and AAL2 overview. No new charts, notification system or activity history required.
+
+| Component | Responsibility |
+|---|---|
+| PageHeader | Title, description and optional action |
+| StatCard | Statistic, label, icon and loading/error presentation |
+| DataTable | Columns, rows, stable identifiers and row actions |
+| SearchBar | Controlled search input |
+| StatusBadge | Publication or applicable record status |
+| LoadingState / EmptyState / ErrorState | Distinct loading, empty and failure states; retry where appropriate |
+| ConfirmDialog | Explicit destructive-action confirmation, busy state, cancellation |
+| FormField | Label, input, help and field error |
+| FormActions | Save/cancel and pending state |
+| OperationFeedback | Accessible success/error feedback |
+
+Pages own resource state and coordinate forms, services and shared hook. Forms own draft values and validation feedback; presentational components do not query the database. Use accessible labels, keyboard operation, focus management, responsive tables and status text rather than color alone. Exact prop signatures to be finalized against implementation.
+
+### Services and security
+
+| Service | Tables / operations |
+|---|---|
+| dashboardService | Read aggregate counts only |
+| profileService | profile singleton read/update |
+| skillsService | skill_categories and skills CRUD |
+| educationService | education and training CRUD |
+| certificationsService | certifications CRUD |
+| projectsService | projects CRUD; preserve manual/GitHub distinctions |
+| publicationsService | publications CRUD |
+
+Use existing Supabase client and explicit schema-aware payloads, deterministic ordering, record identifiers and returned mutation results. Do not assume successful mutation merely from absence of an error: verify affected records. Handle missing singleton/record explicitly. Use count queries without downloading all records where appropriate. Category deletion cascades to skills; disclose impact before confirmation. No service-role key or RLS bypass. Existing protected route and database AAL2 enforcement remain authoritative; AAL1 identity lookup remains separate.
+
+```mermaid
+flowchart TD
+    Admin[Administrator] --> Guard[Existing protected route and MFA]
+    Guard --> Page[AdminLayout and CMS page]
+    Page --> UI[Reusable UI and forms]
+    Page --> Hook[Resource state hook]
+    Hook --> Service[CMS service]
+    Service --> Validate[Validation and error utilities]
+    Service --> Client[Existing Supabase client]
+    Client --> RLS[Data API permissions and RLS]
+    RLS --> DB[(PostgreSQL)]
+```
+
+### Routing, validation and errors
+
+Planned protected routes under /admin: dashboard, profile, skills, education, certifications, projects, publications. Preserve login, recovery, MFA, unauthorized and logout precedence. Register CMS routes inside existing protected layout; lazy-load where appropriate and enable navigation only when corresponding page is implemented. Messages and settings remain disabled until their milestones. No broken placeholder imports.
+
+Native JavaScript validation at form and service boundaries; actual SQL constraints are authoritative. Normalize strings, validate required fields, lengths, numbers, dates, URLs, enums, booleans and identifiers as applicable to each table; whitelist writable fields, preserve nullable values and avoid unsafe coercion. Reject invalid inputs before network requests. Do not assume identical fields across tables. Database constraints and RLS enforce integrity and authorization independently. Map errors to safe actionable feedback, retain draft on failure, distinguish empty results from errors, prevent duplicate submissions, confirm deletion, refresh data after successful mutation and guard stale asynchronous responses. Do not expose credentials or raw sensitive backend details. Exact per-field constraints and service signatures must be checked against migration definitions before coding.
+
+CMS writes do not automatically change the current static public portfolio. Dynamic public integration, GitHub automation, storage uploads, message management and settings remain separate milestones. Consolidated verification and independent review precede Phase 5 closeout.
 
 ## 15. Architectural Maintenance Rules
 

@@ -8,9 +8,9 @@
 | Developer | Shivansh Singh |
 | Development Branch | portfolio-v2 |
 | Production Branch | main (deployment mapping pending verification) |
-| Current Development Phase | Phase 4 |
-| Current Development Step | Step 4.17.7 — SSOT documentation |
-| Parallel Milestone | SSOT-01 completed; Phase 4.17 review closeout |
+| Current Development Phase | Phase 5 |
+| Current Development Step | Step 5.2.8 — SSOT documentation synchronization |
+| Parallel Milestone | SSOT-01 completed; Phase 5.2 planning closeout |
 | Project Status | Active Development |
 | Baseline Date | 2026-12-19 |
 
@@ -18,15 +18,15 @@
 
 Repository: https://github.com/shivanshsinghai/shivansh-portfolio
 
-Last confirmed synchronized application commit: `128329cf82dae9b7d59f02ea1b00391019c37713`
+Last confirmed synchronized application commit: `e12ef0620a69937bb0c92fbb228a064be6046a67`
 
-Commit: feat: complete phase 4 admin authentication, recovery and MFA
+Commit: fix: address phase 4 independent review findings and update SSOT
 
 ### Working Tree Status
 
 - Phase 4 baseline committed and pushed; HEAD and origin matched at the previous synchronization check.
 - Latest audit (2026-12-19 13:07:06) shows four modified source files: AdminDashboard.jsx, MFAVerify.jsx, Unauthorized.jsx and AuthProvider.jsx.
-- Phase 4.17 corrections and this documentation update are not yet committed. Recheck remote and staged changes in Step 4.17.8.
+- Historical audit above preceded synchronization. Phase 4.17 corrections were committed and pushed at `e12ef06`; the Phase 5.2 audit reports a clean tree at that commit. This documentation package still requires installation and synchronization.
 - Historical Phase 3 baseline: a718c21; SSOT commits: c5d12a0 and 34d2648.
 
 ## 3. Development Status Definitions
@@ -51,7 +51,8 @@ Git commit and push status must be tracked separately from implementation and te
 | Phase 1 | Project Initialization | COMPLETED |
 | Phase 2 | Supabase Integration | COMPLETED |
 | Phase 3 | Database Architecture and Security | REPORTED COMPLETE — committed implementation verified |
-| Phase 4 | Authentication and Administrative Foundation | IN PROGRESS |
+| Phase 4 | Authentication and Administrative Foundation | IMPLEMENTATION COMPLETE — extended verification open |
+| Phase 5 | Administrative Dashboard and CMS | IN PROGRESS |
 | Future Phases | Existing development roadmap | PENDING |
 
 The existing development roadmap must not be replaced or renumbered during SSOT establishment.
@@ -126,7 +127,7 @@ Git reference:
 
 ## 8. Phase 4 — Authentication and Administrative Foundation
 
-Status: IN PROGRESS
+Status: IMPLEMENTATION COMPLETE — not production-certified
 
 ### 8.1 Development Checkpoint
 
@@ -175,13 +176,13 @@ The inspected source contains:
 
 ### 8.3 Current Development Resume Point
 
-Step 4.17.7 — prepare and install updated SSOT files; then Step 4.17.8 commit/push. Do not repeat implemented authentication work.
+Phase 4.17 synchronized at `e12ef06`. Do not repeat implemented authentication work.
 
 ### 8.4 Password Recovery and MFA Status
 
 Recovery UI/provider and Brevo SMTP implemented. Email delivery, expired link handling and valid reset form observed; final password-change/login evidence incomplete. Seven MFA lifecycle checks reported passed by developer. Ten live admin policies reference the MFA helper in both conditions; AAL2 private read returned one record. Local migration file exists; exact migration/live parity and full RLS regression remain to be reviewed.
 
-Phase 4 remains in closeout, not production-certified.
+Phase 4 implementation is complete, not production-certified.
 
 ### 8.5 Phase 4.17 — Independent Review Corrections
 
@@ -193,8 +194,8 @@ Phase 4 remains in closeout, not production-certified.
 | 4.17.4 | Dynamic dashboard MFA status | IMPLEMENTED |
 | 4.17.5 | Explicit local logout scope | IMPLEMENTED |
 | 4.17.6 | Consolidated verification | PASSED — six runtime checks user-confirmed; lint/build passed |
-| 4.17.7 | SSOT documentation | IN PROGRESS — replacement files prepared; installation pending |
-| 4.17.8 | Commit and push | PENDING |
+| 4.17.7 | SSOT documentation | COMPLETED — installed and committed at e12ef06 |
+| 4.17.8 | Commit and push | COMPLETED — local/remote parity reported at e12ef06 |
 
 Phase 5 administrative dashboard and CMS development follows synchronization. Extended security and production verification remain open.
 
@@ -253,7 +254,7 @@ Detailed test evidence belongs in TEST_REPORT.md.
 | ID | Issue | Priority | Status |
 |---|---|---|---|
 | TD-001 | Main JavaScript bundle exceeds Vite's 500 kB warning threshold | Medium | OPEN |
-| TD-002 | Original Phase 4 implementation uncommitted | High | RESOLVED — 128329c; review corrections pending separate commit |
+| TD-002 | Original Phase 4 implementation uncommitted | High | RESOLVED — 128329c; corrections synchronized at e12ef06 |
 | TD-003 | Password recovery implementation incomplete (original finding) | High | RESOLVED — final runtime evidence pending |
 | TD-004 | Extended logout runtime verification remains outstanding | High | OPEN |
 | TD-005 | Additional environment file ignore rules require review | Medium | OPEN |
@@ -270,9 +271,8 @@ Technical debt must be addressed at an appropriate development milestone without
 
 Immediate priority:
 
-- Install refreshed SSOT and review staged Phase 4.17 changes.
-- Commit and push approved corrections; verify local/remote parity.
-- Resume Phase 5 dashboard and CMS development; preserve deferred verification.
+- Install and review Phase 5.2 documentation, commit and push, verify local/remote parity.
+- Begin 5.3.1 cmsValidation.js after synchronization. Preserve deferred verification.
 
 Subsequent development areas:
 
@@ -300,10 +300,10 @@ COMPLETED — 2026-12-19.
 
 ### Next Action
 
-Install Phase 4.17 documentation and review staged changes before commit.
+Install Phase 5.2 documentation and review staged changes before commit.
 ### Application Development Resume Point
 
-Step 4.17.8 after documentation installation; then Phase 5.
+Step 5.3.1 after Phase 5.2.8 synchronization.
 
 ### Important Instructions for AI Assistants
 
@@ -317,6 +317,57 @@ Step 4.17.8 after documentation installation; then Phase 5.
 - Do not repeat previously implemented work unnecessarily.
 - Do not overwrite uncommitted development changes.
 - Do not assume GitHub contains the latest local implementation.
+
+## 13.1 Phase 5 — approved implementation roadmap
+
+| Step | Milestone | Status |
+|---|---|---|
+| 5.1 | Existing architecture assessment | COMPLETED |
+| 5.2 | Dashboard and CMS architecture planning | IN PROGRESS |
+| 5.3 | Administrative service layer | NOT STARTED |
+| 5.4 | Reusable CMS components | NOT STARTED |
+| 5.5 | Dynamic dashboard statistics | NOT STARTED |
+| 5.6 | Administrative navigation and routing | NOT STARTED |
+| 5.7 | Profile management | NOT STARTED |
+| 5.8 | Skills and categories management | NOT STARTED |
+| 5.9 | Education and training management | NOT STARTED |
+| 5.10 | Certifications management | NOT STARTED |
+| 5.11 | Projects management | NOT STARTED |
+| 5.12 | Publications management | NOT STARTED |
+| 5.13 | Consolidated verification | NOT STARTED |
+| 5.14 | Independent Gemini review and corrections | NOT STARTED |
+| 5.15 | SSOT update and GitHub synchronization | NOT STARTED |
+
+### Phase 5.2 planning
+
+- 5.2.1: Dashboard design — APPROVED
+- 5.2.2: Folder and file structure — APPROVED
+- 5.2.3: Reusable CMS component design — APPROVED
+- 5.2.4: Database service layer design — APPROVED
+- 5.2.5: CMS routing architecture — APPROVED
+- 5.2.6: Data validation and error handling — APPROVED
+- 5.2.7: Finalize implementation sequence — APPROVED
+- 5.2.8: SSOT documentation update — IN PROGRESS — package prepared; installation and synchronization pending
+
+### Phase 5.3 implementation order
+
+- 5.3.1: cmsValidation.js
+- 5.3.2: cmsErrors.js
+- 5.3.3: dashboardService.js
+- 5.3.4: profileService.js
+- 5.3.5: skillsService.js
+- 5.3.6: educationService.js
+- 5.3.7: certificationsService.js
+- 5.3.8: projectsService.js
+- 5.3.9: publicationsService.js
+- 5.3.10: useCMSResource.js
+- 5.3.11: Essential consolidated verification
+
+Phase 5.4: PageHeader/StatCard; LoadingState/EmptyState/ErrorState; StatusBadge/SearchBar; DataTable; FormField/FormActions; ConfirmDialog; OperationFeedback; consolidated verification (5.4.1–5.4.8).
+
+Phase 5.5: service integration, statistic cards, quick actions, preserve security overview, loading/error/refresh, verification (5.5.1–5.5.6). Phase 5.6 prepares protected navigation and lazy loading; enable routes only when modules exist. Each module: forms, page, services, validation/feedback, route, essential CRUD verification. No production readiness claim.
+
+After this package is synchronized, record Phase 5.2 as complete and resume 5.3.1; do not invent the future commit hash.
 
 ## 14. Progress Maintenance Rules
 

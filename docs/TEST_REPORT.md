@@ -363,6 +363,23 @@ Document truncation was identified and corrected during earlier verification ste
 
 All six documentation files passed combined structural verification. Content review identified minor corrections. Final local corrections were verified successfully. GitHub Markdown and Mermaid rendering confirmed by the developer on 2026-12-19.
 
+### Phase 5.2 documentation and planned verification — 2026-12-19
+
+Baseline audit: portfolio-v2, e12ef06, clean status, six SSOT documents. Phase 4 synchronization reported by developer; historical runtime results unchanged. No application changes or new runtime tests in planning.
+
+| ID | Planned checkpoint | Status |
+|---|---|---|
+| CMS-001 | 5.3 schema-aware services, validation, errors | NOT RUN |
+| CMS-002 | 5.4 reusable component behaviour and accessibility | NOT RUN |
+| CMS-003 | 5.5–5.6 dashboard counts, routing, loading and errors | NOT RUN |
+| CMS-004 | 5.7–5.12 essential CRUD per module, cascade safeguards | NOT RUN |
+| CMS-005 | 5.13 AAL1 write denial, AAL2 write allowance, non-admin and public regression | NOT RUN |
+| CMS-006 | 5.13 auth, MFA, logout, recovery, responsive UI and integration | NOT RUN |
+| CMS-007 | 5.14 independent Gemini review and correction retest | NOT RUN |
+| CMS-008 | 5.2.8 documentation installation and Git synchronization | NOT RUN |
+
+Batch lint/build and browser checks at meaningful milestones rather than every minor edit. Critical authorization and data integrity checks remain required. Use controlled test records; destructive production tests require approval. Deferred Phase 4 checks remain open.
+
 ## 14. Standard Test Execution Template
 
 ### Test ID: TEST-XXX

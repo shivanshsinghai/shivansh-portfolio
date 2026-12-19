@@ -161,6 +161,10 @@ Implement PostgreSQL schema, relationships, security policies and initial portfo
 
 Implement authentication services, session management, authorization, route protection and the administrative dashboard foundation.
 
+### Phase 5 — Administrative Dashboard and CMS
+
+Approved scope: six management modules (profile, skills/categories, education/training, certifications, projects, publications), dynamic dashboard, reusable UI, protected routing and database services. See PROGRESS.md for approved numbered roadmap. No new paid services, dependencies or tables planned. Public dynamic integration, GitHub automation, messages management, settings and storage uploads remain separate milestones. Preserve existing public design and Phase 4 security.
+
 ### Future Development
 
 - Complete authentication and administrative functionality.
@@ -296,14 +300,14 @@ Commit and push status must be recorded separately.
 
 Updated: 2026-12-19
 
-- Development branch: `portfolio-v2`; last confirmed synchronized application commit: `128329cf82dae9b7d59f02ea1b00391019c37713`.
+- Development branch: `portfolio-v2`; last confirmed synchronized application commit: `e12ef0620a69937bb0c92fbb228a064be6046a67`.
 - Phase 4 authentication, logout, password recovery and TOTP MFA implementation committed and pushed.
-- Phase 4.17 independent review corrections implemented locally in four source files; synchronization pending Step 4.17.8.
+- Phase 4.17 independent review corrections committed and synchronized at e12ef06.
 - Gemini static review: APPROVED WITH CONDITIONS; five findings addressed through corrections or defensive hardening.
 - Latest lint and build passed; six essential runtime checks reported passed by developer.
 - Brevo SMTP configured; do not store credentials in Git.
 - Ten administrative policies require AAL2; AAL1 administrator identity checks remain separate.
-- SSOT-01 completed. Current checkpoint: Step 4.17.7 documentation preparation, then 4.17.8 commit/push before Phase 5.
+- SSOT-01 completed. Current checkpoint: Step 5.2.8 documentation installation and synchronization; next 5.3.1.
 - Extended recovery, multiple-factor, live database write and production checks remain outstanding. Production readiness is not established.
 
 Refer to PROGRESS.md and TEST_REPORT.md for evidence.

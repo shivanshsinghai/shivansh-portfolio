@@ -201,6 +201,10 @@ Remaining conditions: full recovery and logout regression, multiple verified aut
 
 Historical REV-001-F02 is resolved by 128329c; REV-001-F03 implementation resolved with runtime evidence still incomplete. Other historical findings retain their recorded scope.
 
+### Phase 5 planning follow-up — 2026-12-19
+
+Phase 4 corrections synchronized at e12ef06. Historical review conditions remain open; synchronization is not a retest. Dashboard encoding correction was attempted before commit; verify actual source if needed. Phase 5.1 static assessment and 5.2 design approval are not independent Gemini review. Schedule Phase 5.14 review of actual implemented source, schema-aware payloads, RLS writes, route guards, cascade deletion, async state, validation and regression evidence. Status: NOT RUN. Preserve all prior findings and conditions.
+
 ## 9. Standard Independent Review Prompt
 
 Use the following prompt when requesting a technical review from Gemini Pro.
