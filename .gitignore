@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Temporary development audit files
+/mfa_route_audit.txt
+/mfa_source_audit.txt
+/password_recovery_audit.txt

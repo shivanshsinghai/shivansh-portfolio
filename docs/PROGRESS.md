@@ -1,4 +1,4 @@
-﻿# Digital Portfolio 2.0 — Development Progress
+# Digital Portfolio 2.0 — Development Progress
 
 ## 1. Project Status
 
@@ -9,8 +9,8 @@
 | Development Branch | portfolio-v2 |
 | Production Branch | main (deployment mapping pending verification) |
 | Current Development Phase | Phase 4 |
-| Current Development Step | 4.15.5 — Logout Verification |
-| Parallel Milestone | SSOT-01 — Documentation Establishment |
+| Current Development Step | Phase 4 closeout — Step 10.4 SSOT update |
+| Parallel Milestone | SSOT-01 completed; Phase 4 documentation refresh |
 | Project Status | Active Development |
 | Baseline Date | 2026-12-18 |
 
@@ -33,7 +33,7 @@ Phase 3 - Implement PostgreSQL schema, RLS security and portfolio data migration
 - Phase 3 is committed and was synchronized with origin/portfolio-v2 at the time of the audit.
 - Phase 4 implementation exists in the local working tree.
 - Phase 4 changes remain uncommitted.
-- SSOT documentation files are being established locally.
+- SSOT documentation was committed in c5d12a0 and finalized in 34d2648; Phase 4 source and migration remain local.
 - Existing Phase 4 changes must be preserved during documentation development.
 
 ## 3. Development Status Definitions
@@ -154,8 +154,9 @@ Status: IN PROGRESS
 | 4.15.3 | Authentication provider upgrade | IMPLEMENTED |
 | 4.15.4.1 | ProtectedRoute upgrade | IMPLEMENTED |
 | 4.15.4.2 | GuestRoute upgrade | IMPLEMENTED |
-| 4.15.5 | Reliable dashboard logout | IMPLEMENTED — runtime verification pending |
-| 4.16 | Password recovery and MFA-related development | PENDING |
+| 4.15.5 | Reliable dashboard logout | IMPLEMENTED — core checks passed; extended checks deferred |
+| 4.16 | Password recovery and MFA-related development | IMPLEMENTED — partial recovery evidence; MFA lifecycle reported passed |
+| 4.16.6 | TOTP MFA and database enforcement | IMPLEMENTED — ten live policies and AAL2 read observed |
 
 Step descriptions are based on existing project history and the inspected implementation. Historical test results must be reconciled with the test report.
 
@@ -180,44 +181,13 @@ The inspected source contains:
 
 ### 8.3 Current Development Resume Point
 
-Resume from:
+Step 10.4 — update six SSOT documents, then review staged changes and commit/push Phase 4 on portfolio-v2. Do not repeat implemented authentication work.
 
-**Step 4.15.5 — Reliable Dashboard Logout Verification**
+### 8.4 Password Recovery and MFA Status
 
-The logout implementation already exists in the local source code.
+Recovery UI/provider and Brevo SMTP implemented. Email delivery, expired link handling and valid reset form observed; final password-change/login evidence incomplete. Seven MFA lifecycle checks reported passed by developer. Ten live admin policies reference the MFA helper in both conditions; AAL2 private read returned one record. Local migration file exists; exact migration/live parity and full RLS regression remain to be reviewed.
 
-Do not recreate the logout components or authentication provider without first inspecting the existing implementation.
-
-Required actions:
-
-1. Review any existing logout test evidence.
-2. Inspect the current logout implementation.
-3. Verify local logout.
-4. Verify global logout behaviour.
-5. Verify cancellation of logout.
-6. Verify duplicate submission prevention.
-7. Verify logout failure and retry handling.
-8. Verify page reload during pending logout.
-9. Verify protected-route behaviour after logout.
-10. Verify that the public portfolio remains accessible.
-11. Record results in TEST_REPORT.md.
-12. Resolve confirmed blocking issues.
-13. Mark Step 4.15.5 complete only after required verification.
-14. Resume Step 4.16.
-
-Global logout must account for the validity period of previously issued access tokens.
-
-### 8.4 Password Recovery Status
-
-Password recovery is partially implemented.
-
-The authentication service contains password recovery and password update operations.
-
-The corresponding AuthProvider methods remain placeholders.
-
-The password reset page does not yet implement the complete password update interface.
-
-Full integration and verification remain pending under Step 4.16.
+Phase 4 remains in closeout, not production-certified.
 
 ## 9. SSOT Documentation Milestone
 
@@ -242,7 +212,7 @@ Establish a professional, version-controlled documentation system that supports 
 
 The SSOT milestone is separate from the application development roadmap.
 
-Application development will resume from its existing checkpoint after SSOT establishment.
+Application development resumed after SSOT establishment.
 
 ## 10. Verification Summary
 
@@ -261,9 +231,10 @@ Application development will resume from its existing checkpoint after SSOT esta
 | PROJECT_CONTEXT.md heading verification | PASSED |
 | ARCHITECTURE.md structural verification | PASSED |
 | All six documentation files structural verification | PASSED |
-| Logout runtime verification | PENDING |
-| Password recovery runtime verification | PENDING |
-| Live database security revalidation | PENDING |
+| Logout runtime verification | Core checks passed; extended checks deferred |
+| Password recovery runtime verification | Partial evidence |
+| MFA lifecycle | Seven checks reported passed |
+| Live database security revalidation | Partial: policy inspection and AAL2 read observed |
 | Final documentation review | PASSED — local review and GitHub rendering verified |
 
 Detailed test evidence belongs in TEST_REPORT.md.
@@ -274,13 +245,13 @@ Detailed test evidence belongs in TEST_REPORT.md.
 |---|---|---|---|
 | TD-001 | Main JavaScript bundle exceeds Vite's 500 kB warning threshold | Medium | OPEN |
 | TD-002 | Phase 4 implementation remains uncommitted | High | OPEN |
-| TD-003 | Password recovery provider and interface are incomplete | High | OPEN |
-| TD-004 | Logout runtime verification remains outstanding | High | OPEN |
+| TD-003 | Password recovery implementation incomplete (original finding) | High | RESOLVED — final runtime evidence pending |
+| TD-004 | Extended logout runtime verification remains outstanding | High | OPEN |
 | TD-005 | Additional environment file ignore rules require review | Medium | OPEN |
 | TD-006 | No automated test script is configured in package.json | Medium | OPEN |
 | TD-007 | Live database security state requires independent revalidation | High | OPEN |
 
-The latest audited production build generated a main JavaScript bundle of approximately 732.52 kB.
+The latest audited production build generated a main JavaScript bundle of approximately 750.27 kB.
 
 The bundle warning does not represent a production build failure.
 
@@ -290,10 +261,9 @@ Technical debt must be addressed at an appropriate development milestone without
 
 Immediate priority:
 
-- Complete SSOT documentation establishment.
-- Review and synchronize documentation with GitHub.
-- Resume Step 4.15.5 verification.
-- Complete remaining Phase 4 authentication functionality.
+- Review refreshed SSOT and staged Phase 4 changes.
+- Commit and push approved changes; obtain independent Gemini review and resolve blocking findings.
+- Preserve deferred verification and confirm next approved roadmap checkpoint.
 
 Subsequent development areas:
 
@@ -321,10 +291,10 @@ COMPLETED — 2026-12-19.
 
 ### Next Action
 
-Resume Step 4.15.5 — Reliable Dashboard Logout Verification.
+Review Phase 4 documentation and staged changes before commit.
 ### Application Development Resume Point
 
-Step 4.15.5 — Reliable Dashboard Logout Verification.
+Phase 4 closeout — Step 10.4, then commit and push.
 
 ### Important Instructions for AI Assistants
 

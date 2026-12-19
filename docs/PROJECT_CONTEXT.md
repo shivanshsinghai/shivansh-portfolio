@@ -1,4 +1,4 @@
-﻿# Digital Portfolio 2.0 — Project Context
+# Digital Portfolio 2.0 — Project Context
 
 ## 1. Project Information
 
@@ -12,7 +12,7 @@
 | Development Branch | portfolio-v2 |
 | Production Branch | main (deployment mapping pending verification) |
 | Development Environment | VS Code, Windows, PowerShell |
-| Last Updated | 2026-12-18 |
+| Last Updated | 2026-12-19 |
 
 **GitHub Repository:**\
 https://github.com/shivanshsinghai/shivansh-portfolio
@@ -100,6 +100,7 @@ The administrative system includes or is intended to support:
 - Protected routes
 - Guest routes
 - Password recovery
+- TOTP multi-factor authentication (MFA)
 - Unauthorized access handling
 - Administrative dashboard
 - Secure logout
@@ -130,6 +131,7 @@ Database structure, relationships, permissions and security policies are documen
 
 - Administrative functionality must require authentication and authorization.
 - Frontend route protection must not be treated as the only security boundary.
+- Privileged administrator operations require verified MFA (AAL2); identity checks must remain available at AAL1.
 - Database access must be controlled through RLS and appropriate permissions.
 - Public users must only access explicitly permitted information.
 - Private administrator information and contact messages must remain protected.
@@ -292,20 +294,19 @@ Commit and push status must be recorded separately.
 
 ## 13. Current Baseline
 
-Baseline date: 2026-12-18
+Updated: 2026-12-19
 
-- Active development branch: `portfolio-v2`
-- Last verified committed development phase: Phase 3
-- Baseline commit: `a718c215b150cf45ef0e9bee0421ba343c96d3a8`
-- Phase 4 authentication and administrative work exists locally.
-- Phase 4 changes remain uncommitted at the time of this baseline.
-- ESLint verification passed.
-- Production build passed with a JavaScript bundle-size warning.
-- Authentication runtime verification remains necessary.
-- Live database security must be verified independently of migration definitions.
-- SSOT documentation establishment is in progress.
+- Development branch: `portfolio-v2`; latest confirmed HEAD and origin reference: `34d2648` (SSOT handoff).
+- Last committed application baseline: Phase 3, `a718c21`.
+- Phase 4 authentication, logout, recovery and TOTP MFA implemented locally; commit pending.
+- Brevo SMTP configured for recovery email; credentials remain outside Git.
+- Ten live administrative policies now reference `private.is_mfa_admin()`; identity checks remain separate.
+- Seven MFA lifecycle checks reported passed by developer; AAL2 private-read result observed.
+- Lint and build passed; bundle warning remains.
+- SSOT-01 completed; current documentation refresh precedes staged review and commit.
+- Deferred runtime checks and independent review remain outstanding; production readiness is not established.
 
-Refer to `PROGRESS.md` for the latest development checkpoint.
+Refer to PROGRESS.md and TEST_REPORT.md for current evidence.
 
 ## 14. Documentation Maintenance
 

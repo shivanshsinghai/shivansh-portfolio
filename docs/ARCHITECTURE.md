@@ -1,4 +1,4 @@
-﻿# Digital Portfolio 2.0 — System Architecture
+# Digital Portfolio 2.0 — System Architecture
 
 ## 1. Architecture Overview
 
@@ -91,6 +91,8 @@ shivansh-portfolio/
 │   │   └── pages/
 │   │       ├── AdminDashboard.jsx
 │   │       ├── AdminLogin.jsx
+│   │       ├── MFASetup.jsx
+│   │       ├── MFAVerify.jsx
 │   │       ├── ResetPassword.jsx
 │   │       └── Unauthorized.jsx
 │   ├── assets/
@@ -112,6 +114,7 @@ shivansh-portfolio/
 │   ├── routes/
 │   │   ├── AppRoutes.jsx
 │   │   ├── GuestRoute.jsx
+│   │   ├── MFARoute.jsx
 │   │   └── ProtectedRoute.jsx
 │   ├── sections/
 │   │   ├── About.jsx
@@ -123,7 +126,8 @@ shivansh-portfolio/
 │   │   ├── Publications.jsx
 │   │   └── Skills.jsx
 │   ├── services/
-│   │   └── authService.js
+│   │   ├── authService.js
+│   │   └── mfaService.js
 │   ├── App.jsx
 │   ├── App.css
 │   ├── PublicPortfolio.jsx
@@ -134,7 +138,8 @@ shivansh-portfolio/
 │   └── migrations/
 │       ├── 202612150001_initial_schema.sql
 │       ├── 202612150002_security_policies.sql
-│       └── 202612150003_seed_data.sql
+│       ├── 202612150003_seed_data.sql
+│       └── 202612190004_mfa_enforcement.sql
 ├── .env.local
 ├── .gitignore
 ├── eslint.config.js
@@ -219,6 +224,8 @@ Application routing is centralized in `src/routes/AppRoutes.jsx`.
 | `/` | Public portfolio |
 | `/admin` | Administrative entry point |
 | `/admin/login` | Administrator login |
+| `/admin/mfa/setup` | TOTP enrollment |
+| `/admin/mfa/verify` | TOTP challenge |
 | `/admin/dashboard` | Protected dashboard |
 | `/admin/unauthorized` | Unauthorized access page |
 | `/admin/reset-password` | Password recovery page |
@@ -231,6 +238,8 @@ Application routing is centralized in `src/routes/AppRoutes.jsx`.
 `GuestRoute.jsx` controls access to guest-only administrative routes, including the login page.
 
 Route guards are responsible for navigation decisions based on authentication and authorization state.
+
+MFARoute directs AAL1 administrators to enrollment or verification; AAL2 is required for dashboard access. Recovery and pending logout take precedence. Unknown assurance fails closed.
 
 They are not a substitute for backend security.
 
@@ -292,7 +301,7 @@ sequenceDiagram
         DB-->>Service: Authorization result
         Service-->>Provider: Return authentication state
         alt Authorized administrator
-            Provider-->>Login: Allow dashboard navigation
+            Provider-->>Login: Route according to MFA assurance
         else Unauthorized user
             Provider-->>Login: Deny administrative access
         end
@@ -344,22 +353,32 @@ This is a simplified representation of the logout design.
 
 The existence of these components confirms that logout implementation has progressed beyond the initial dashboard foundation.
 
-Successful runtime verification and the exact Phase 4 completion checkpoint must be established before marking the logout milestone complete.
+Core logout runtime checks are recorded in TEST_REPORT.md; extended verification is deferred.
 
 ### 7.6 Password Recovery
 
+Recovery requests and password updates are integrated through AuthProvider and ResetPassword. Supabase sends recovery emails through Brevo SMTP; configuration and secrets remain outside source control. Recovery mode restricts dashboard access. Email delivery, expired-link rejection and valid reset form were observed; final new-password login evidence remains to be reconciled.
 
-The authentication service implements password recovery
-requests and password update operations through Supabase Auth.
+### 7.7 TOTP MFA
 
-However, the corresponding AuthProvider methods remain
-placeholders, and ResetPassword.jsx does not yet provide
-the complete password update interface.
+`mfaService.js` handles factor enrollment, challenge, verification and assurance checks. AuthProvider tracks current and next assurance levels. MFASetup and MFAVerify handle enrollment and challenge respectively.
 
-Full password recovery integration and runtime verification
-remain pending under Step 4.16.
+```mermaid
+flowchart TD
+    A[Password authentication] --> B{Active administrator?}
+    B -->|No| C[Unauthorized]
+    B -->|Yes| D{Assurance level}
+    D -->|AAL1 no verified factor| E[TOTP setup]
+    D -->|AAL1 verified factor| F[TOTP challenge]
+    E --> G[Verify code]
+    F --> G
+    G --> D
+    D -->|AAL2| H[Dashboard]
+    D -->|Unknown| C
+    H --> I[Data API and MFA RLS]
+```
 
-Password recovery is therefore partially implemented.
+First enrollment must occur under trusted account control. Factor-loss recovery procedures require review before production.
 
 ## 8. Supabase Backend Architecture
 
@@ -435,12 +454,13 @@ The SQL migrations remain the authoritative source for exact foreign keys, const
 | Function | Responsibility |
 |---|---|
 | public.set_updated_at() | Maintain record update timestamps |
-| private.is_admin() | Determine administrator authorization |
+| private.is_admin() | Determine administrator identity |
+| private.is_mfa_admin() | Require administrator identity and AAL2 for privileged operations |
 | public.check_admin_access() | Expose an administrator access check |
 | public.get_hidden_github_repo_ids() | Retrieve configured hidden repository identifiers |
 | public.get_public_site_settings() | Retrieve permitted public website settings |
 
-The schema contains one timestamp-maintenance function and four security or controlled-access-related functions.
+The schema contains one timestamp-maintenance function and four original security or controlled-access-related functions; Phase 4 adds the MFA authorization helper.
 
 ### 9.4 Database Migrations
 
@@ -449,6 +469,7 @@ The schema contains one timestamp-maintenance function and four security or cont
 | 202612150001_initial_schema.sql | Initial tables, constraints, functions, triggers and RLS activation |
 | 202612150002_security_policies.sql | Permissions, RLS policies and controlled-access functions |
 | 202612150003_seed_data.sql | Initial portfolio data |
+| 202612190004_mfa_enforcement.sql | MFA enforcement for ten administrator management policies |
 
 Migration files provide version-controlled database definitions.
 
@@ -475,7 +496,7 @@ This diagram represents the conceptual security boundaries. RPC functions may ex
 
 The migration definitions enable RLS on all 11 application tables.
 
-The security migration defines 19 RLS policies.
+The original security migration defines 19 RLS policies. Live inspection showed ten administrator management policies updated to use `private.is_mfa_admin()` in both USING and WITH CHECK. Public published reads and the administrator identity check are intended to remain unchanged; full regression remains pending.
 
 The policy structure includes:
 
@@ -492,10 +513,10 @@ Public access must be explicitly permitted through database permissions, applica
 | Operation | Intended Access |
 |---|---|
 | Read published portfolio content | Public visitors |
-| Manage portfolio content | Authorized administrators |
+| Manage portfolio content | MFA-verified administrators |
 | Read private administrator information | Restricted |
-| Manage contact messages | Authorized administrators |
-| Manage website settings | Authorized administrators |
+| Manage contact messages | MFA-verified administrators |
+| Manage website settings | MFA-verified administrators |
 | Read permitted public settings | Controlled public access |
 
 Public contact message submission is intentionally disabled in the current security migration and must be implemented and verified during the appropriate development phase.
@@ -586,7 +607,7 @@ Existing frontend performance considerations include:
 - Reduced motion support.
 - Static asset hosting.
 
-The latest production build completed successfully but reported a main JavaScript bundle of approximately 732.52 kB before gzip compression.
+The latest production build completed successfully but reported a main JavaScript bundle of approximately 750.27 kB before gzip compression.
 
 Potential future improvements include:
 
@@ -612,8 +633,10 @@ These are optimization candidates, not approved implementation changes.
 | Authentication provider | Implemented locally |
 | Protected and guest routes | Implemented locally |
 | Admin dashboard foundation | Implemented locally |
-| Logout architecture | Implemented locally; verification required |
-| Password recovery interface | Partially implemented |
+| Logout architecture | Implemented; core runtime checks recorded, extended checks deferred |
+| Password recovery interface | Implemented; partial runtime evidence |
+| TOTP MFA | Implemented; seven lifecycle checks reported passed |
+| MFA database enforcement | Ten policy definitions observed; AAL2 read observed |
 | Dynamic public data integration | Pending verification and development |
 | Full CMS operations | Planned |
 | Vercel administrative routing | Configuration available |

@@ -1,4 +1,4 @@
-﻿# Digital Portfolio 2.0 — AI Review Register
+# Digital Portfolio 2.0 — AI Review Register
 
 ## 1. Purpose
 
@@ -157,6 +157,25 @@ The following observations require further investigation before being classified
 RC-006 represents an intentional implementation boundary rather than a confirmed defect.
 
 Review candidates must be evaluated at the appropriate development milestone.
+
+### Phase 4 follow-up — REV-002 (2026-12-19)
+
+Scope: developer terminal output, screenshots and reported runtime checks; not a fresh full source audit. HEAD 34d2648; Phase 4 local changes.
+
+| Finding | Updated disposition |
+|---|---|
+| REV-001-F01 | Confirmed: 750.27 kB bundle warning |
+| REV-001-F02 | Open until commit/push |
+| REV-001-F03 | Implementation resolved; final recovery login evidence pending |
+| REV-001-F04 | Core logout checks recorded; extended checks deferred |
+| REV-001-F05 | Audit files excluded; broader secret-history review open |
+| REV-001-F06 | Open; no automated test suite evidenced |
+| REV-001-F07 | Partial evidence: ten MFA policies and AAL2 private read; full regression open |
+| REV-002-F01 | Review trusted initial MFA enrollment and lost-factor recovery before production |
+| REV-002-F02 | Review migration/live parity, helper privileges, AAL1 denial and AAL2 writes |
+| REV-002-F03 | Review MFA refresh failure, factor cancellation and abandoned enrollment handling |
+
+New review candidates are not confirmed vulnerabilities. Independent Gemini review remains pending.
 
 ## 8. Independent Gemini Review Register
 

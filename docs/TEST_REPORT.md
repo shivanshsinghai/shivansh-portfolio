@@ -1,4 +1,4 @@
-﻿# Digital Portfolio 2.0 — Test Report
+# Digital Portfolio 2.0 — Test Report
 
 ## 1. Purpose
 
@@ -214,7 +214,7 @@ Test Batch: TEST-003
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| AUTH-001 | Valid administrator login | Dashboard access granted | NOT RUN |
+| AUTH-001 | Valid administrator login | MFA required before dashboard access | NOT RUN |
 | AUTH-002 | Invalid password | Login rejected | NOT RUN |
 | AUTH-003 | Invalid email credentials | Login rejected | NOT RUN |
 | AUTH-004 | Authenticated non-administrator | Administrative access denied | NOT RUN |
@@ -235,17 +235,17 @@ Test Batch: TEST-004
 
 Current Implementation Status: IMPLEMENTED
 
-Current Verification Status: PENDING
+Current Verification Status: Core checks passed; extended checks deferred
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| LOG-001 | Open logout confirmation | Confirmation dialog displayed | NOT RUN |
-| LOG-002 | Cancel logout | Session remains active | NOT RUN |
-| LOG-003 | Confirm local logout | Current client session terminated | NOT RUN |
-| LOG-004 | Confirm global logout | User refresh sessions revoked according to Supabase behaviour | NOT RUN |
-| LOG-005 | Repeated logout submission | Duplicate operation prevented | NOT RUN |
-| LOG-006 | Network failure during logout | Administrative access remains restricted while logout is unresolved | NOT RUN |
-| LOG-007 | Retry failed logout | Logout completes when service becomes available | NOT RUN |
+| LOG-001 | Open logout confirmation | Confirmation dialog displayed | REPORTED PASSED |
+| LOG-002 | Cancel logout | Session remains active | REPORTED PASSED |
+| LOG-003 | Confirm local logout | Current client session terminated | REPORTED PASSED |
+| LOG-004 | Confirm global logout | User refresh sessions revoked according to Supabase behaviour | REPORTED PASSED |
+| LOG-005 | Repeated logout submission | Duplicate operation prevented | REPORTED PASSED |
+| LOG-006 | Network failure during logout | Administrative access remains restricted while logout is unresolved | REPORTED PASSED |
+| LOG-007 | Retry failed logout | Logout completes when service becomes available | REPORTED PASSED |
 | LOG-008 | Reload during pending logout | Pending intent restored within supported tab scope | NOT RUN |
 | LOG-009 | Browser back navigation after logout | Protected dashboard access denied | NOT RUN |
 | LOG-010 | Direct dashboard URL after logout | Authentication required | NOT RUN |
@@ -271,21 +271,21 @@ Step 4.15.5 may be marked complete after required tests pass, blocking findings 
 
 Any deferred test must include justification and developer approval.
 
-This is the application development resume point after SSOT establishment.
+Developer approved deferring remaining extended checks LOG-008–015; direct dashboard denial and re-login were observed within earlier checks. LOG-004 only verifies current browser; LOG-005 console subcheck not run. Initial local logout redirect anomaly did not recur on retest. Offline failure and retry were observed.
 ## 11. Step 4.16 — Password Recovery and MFA
 
 Test Batch: TEST-005
 
-Implementation Status: PARTIALLY IMPLEMENTED
+Implementation Status: IMPLEMENTED
 
-Verification Status: PENDING
+Verification Status: Partial recovery evidence; MFA lifecycle reported passed
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| REC-001 | Request password recovery | Recovery request handled securely | NOT RUN |
+| REC-001 | Request password recovery | Recovery request handled securely | PASSED (observed) |
 | REC-002 | Invalid recovery request | Safe and appropriate response | NOT RUN |
-| REC-003 | Valid recovery link | Recovery flow initialized | NOT RUN |
-| REC-004 | Expired recovery link | Recovery denied safely | NOT RUN |
+| REC-003 | Valid recovery link | Recovery flow initialized | PASSED (observed) |
+| REC-004 | Expired recovery link | Recovery denied safely | PASSED (observed) |
 | REC-005 | Invalid recovery token | Recovery denied safely | NOT RUN |
 | REC-006 | Password validation | Configured password requirements enforced | NOT RUN |
 | REC-007 | Successful password update | Password updated successfully | NOT RUN |
@@ -294,9 +294,22 @@ Verification Status: PENDING
 | REC-010 | Recovery mode dashboard restriction | Administrative navigation handled securely | NOT RUN |
 | REC-011 | Cancel recovery | Safe navigation and session handling | NOT RUN |
 
-The corresponding AuthProvider recovery methods remain placeholders.
+Recovery email delivery (Brevo), expired link rejection and valid reset form were observed. Password update processing was reported; successful new-password login and old-password rejection are not independently established.
 
-MFA-specific test cases must be established after the MFA requirements and implementation approach are approved.
+### Phase 4 MFA and final build evidence — 2026-12-19
+
+| ID | Evidence | Result |
+|---|---|---|
+| MFA-001 | Seven authentication lifecycle checks | REPORTED PASSED (developer aggregate; individual results not reconstructed) |
+| MFA-002 | Live policy inspection | PASSED: ten management policies use private.is_mfa_admin() in both conditions |
+| MFA-003 | AAL2 SQL result | PASSED for displayed result: identity true, MFA authorized true, one private record visible |
+| MFA-004 | AAL1 denial and non-admin regression | Evidence reconciliation pending |
+| MFA-005 | Actual write authorization and public-read regression | NOT RUN / evidence not supplied |
+| BUILD-003 | npm run lint | PASSED: no errors reported |
+| BUILD-004 | npm run build | PASSED WITH WARNING: 2751 modules, 1.44 s, 750.27 kB, gzip 214.23 kB |
+| REP-008 | Git status after cleanup | PASSED: branch portfolio-v2, HEAD 34d2648, audit files no longer listed |
+
+SQL result inspection is not a complete API or write-security test. The migration file was listed locally; its exact contents were not audited in this update.
 
 ## 12. Public Portfolio Regression Tests
 
@@ -389,11 +402,11 @@ Record verification after implementing corrections.
 | ESLint | Passed |
 | Production build | Passed with warning |
 | Database migration inspection | Passed |
-| Live database verification | Pending |
+| Live database verification | Partial MFA evidence |
 | Authentication regression | Pending evidence reconciliation |
-| Logout verification | Pending |
-| Password recovery verification | Pending |
-| MFA verification | Pending requirements and implementation |
+| Logout verification | Core checks recorded; extended checks deferred |
+| Password recovery verification | Partial evidence |
+| MFA verification | Seven lifecycle checks reported passed; partial database evidence |
 | Public portfolio regression | Pending |
 | Documentation structural verification | Passed — 6 files and 79 main sections |
 | Production deployment verification | Pending |

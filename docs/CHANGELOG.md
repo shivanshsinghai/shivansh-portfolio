@@ -1,4 +1,4 @@
-﻿# Digital Portfolio 2.0 — Changelog
+# Digital Portfolio 2.0 — Changelog
 
 All significant development changes to this project are documented in this file.
 
@@ -46,7 +46,9 @@ Baseline: 2026-12-18
 - Administrative dashboard foundation.
 - Administrative layout and navigation.
 - Unauthorized access page.
-- Password reset page foundation.
+- Integrated password recovery UI and provider; Brevo SMTP delivery.
+- TOTP enrollment and verification pages, MFA service and route guard.
+- Version-controlled MFA enforcement migration.
 - Logout confirmation dialog.
 - Local and global logout options.
 - Pending logout interface.
@@ -65,6 +67,7 @@ Baseline: 2026-12-18
 ### Security
 
 - Implemented administrator authorization checks.
+- Require AAL2 for privileged dashboard access and ten administrator management policies; preserve AAL1 identity checks.
 - Introduced protected administrative navigation.
 - Added session verification and authentication event handling.
 - Implemented logout intent tracking.
@@ -94,14 +97,16 @@ SSOT-01 completed on 2026-12-19. Initial documentation commit: c5d12a0. GitHub s
 - ESLint passed during the repository audit.
 - Production build passed with a bundle-size warning.
 - Authentication and logout implementation inspected.
-- Logout runtime verification remains pending.
-- Password recovery integration remains incomplete.
+- Core logout checks passed; extended checks deferred by developer.
+- Recovery email delivery, expired-link rejection and reset form observed; final login evidence pending.
+- Seven MFA lifecycle checks reported passed; ten updated live policies and AAL2 private-read result observed.
+- Latest lint passed; build passed (2751 modules, 1.44 s, 750.27 kB / 214.23 kB gzip).
 
 ### Known Limitations
 
 - Phase 4 source changes remain uncommitted.
 - Full administrative CMS functionality is not yet implemented.
-- Complete password recovery integration remains pending.
+- Full recovery regression, database write-denial tests and independent review remain outstanding.
 - Dynamic public portfolio data integration remains pending verification and development.
 - Main JavaScript bundle exceeds the configured build warning threshold.
 
