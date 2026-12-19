@@ -1,3 +1,4 @@
+
 import {
     ShieldCheck,
     UserCheck,
@@ -13,12 +14,16 @@ import {
 
 import { useAuth } from "../../hooks/useAuth";
 
+import DashboardOverview from "../components/dashboard/DashboardOverview";
+
 // ======================================================
-// PORTFOLIO 2.0 - TEMPORARY ADMINISTRATOR DASHBOARD
+// PORTFOLIO 2.0 - ADMINISTRATOR DASHBOARD
 // ======================================================
 
 
+// ======================================================
 // REUSABLE STATUS CARD
+// ======================================================
 
 function StatusCard({
     icon: Icon,
@@ -48,7 +53,9 @@ function StatusCard({
                     ${color}
                 `}
             >
+
                 <Icon size={22} />
+
             </div>
 
             <p className="text-sm text-slate-400">
@@ -68,7 +75,9 @@ function StatusCard({
 }
 
 
+// ======================================================
 // REUSABLE INFORMATION ROW
+// ======================================================
 
 function InformationRow({ label, value }) {
 
@@ -103,7 +112,9 @@ function InformationRow({ label, value }) {
 }
 
 
+// ======================================================
 // FORMAT DATE
+// ======================================================
 
 function formatDate(value) {
 
@@ -122,7 +133,9 @@ function formatDate(value) {
 }
 
 
+// ======================================================
 // MAIN DASHBOARD
+// ======================================================
 
 export default function AdminDashboard() {
 
@@ -136,15 +149,27 @@ export default function AdminDashboard() {
         isMFAVerified,
     } = useAuth();
 
+
+    // ==================================================
+    // ENVIRONMENT INFORMATION
+    // ==================================================
+
     const environment = import.meta.env.DEV
         ? "Development"
         : "Production build";
+
 
     const sessionExpiry = session?.expires_at
         ? formatDate(session.expires_at * 1000)
         : "Unavailable";
 
+
+    // ==================================================
+    // AUTHENTICATION STATUS CARDS
+    // ==================================================
+
     const statusCards = [
+
         {
             icon: ShieldCheck,
             label: "Authentication",
@@ -152,6 +177,7 @@ export default function AdminDashboard() {
             description: "Supabase user identity",
             color: "bg-emerald-500/10 text-emerald-400",
         },
+
         {
             icon: UserCheck,
             label: "Administrator",
@@ -159,6 +185,7 @@ export default function AdminDashboard() {
             description: "PostgreSQL authorization",
             color: "bg-cyan-500/10 text-cyan-400",
         },
+
         {
             icon: Activity,
             label: "Session",
@@ -166,6 +193,7 @@ export default function AdminDashboard() {
             description: "Current authentication session",
             color: "bg-violet-500/10 text-violet-400",
         },
+
         {
             icon: Monitor,
             label: "Environment",
@@ -173,11 +201,18 @@ export default function AdminDashboard() {
             description: "Current application build mode",
             color: "bg-blue-500/10 text-blue-400",
         },
+
     ];
+
+
+    // ==================================================
+    // DASHBOARD UI
+    // ==================================================
 
     return (
 
         <div className="max-w-7xl mx-auto space-y-8">
+
 
             {/* WELCOME SECTION */}
 
@@ -247,7 +282,8 @@ export default function AdminDashboard() {
 
             </section>
 
-            {/* STATUS CARDS */}
+
+            {/* AUTHENTICATION STATUS CARDS */}
 
             <section
                 aria-label="Authentication status"
@@ -268,9 +304,18 @@ export default function AdminDashboard() {
 
             </section>
 
+
+            {/* ==========================================
+                PHASE 5.5 - DYNAMIC DASHBOARD OVERVIEW
+            ========================================== */}
+
+            <DashboardOverview />
+
+
             {/* ACCOUNT AND SESSION INFORMATION */}
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
 
                 {/* ADMINISTRATOR INFORMATION */}
 
@@ -333,6 +378,7 @@ export default function AdminDashboard() {
 
                 </section>
 
+
                 {/* SESSION INFORMATION */}
 
                 <section
@@ -389,6 +435,7 @@ export default function AdminDashboard() {
 
             </div>
 
+
             {/* SECURITY OVERVIEW */}
 
             <section
@@ -412,6 +459,9 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+
+                    {/* IDENTITY VERIFICATION */}
 
                     <div
                         className="
@@ -441,6 +491,9 @@ export default function AdminDashboard() {
 
                     </div>
 
+
+                    {/* DATABASE AUTHORIZATION */}
+
                     <div
                         className="
                             flex items-start gap-3
@@ -469,6 +522,9 @@ export default function AdminDashboard() {
 
                     </div>
 
+
+                    {/* PROTECTED ROUTES */}
+
                     <div
                         className="
                             flex items-start gap-3
@@ -496,6 +552,9 @@ export default function AdminDashboard() {
                         </div>
 
                     </div>
+
+
+                    {/* MULTI-FACTOR AUTHENTICATION */}
 
                     <div
                         className="
@@ -549,7 +608,8 @@ export default function AdminDashboard() {
 
             </section>
 
-            {/* DEVELOPMENT NOTICE */}
+
+            {/* PHASE 5 DEVELOPMENT NOTICE */}
 
             <section
                 className="
@@ -579,7 +639,7 @@ export default function AdminDashboard() {
                 <div>
 
                     <h2 className="font-semibold text-white">
-                        Content Management System Under Development
+                        Content Management System
                     </h2>
 
                     <p
@@ -588,21 +648,20 @@ export default function AdminDashboard() {
                             text-slate-400
                         "
                     >
-                        This temporary dashboard is designed
-                        to verify administrator authentication
-                        and authorization. Content management,
-                        database statistics, file uploads and
-                        visitor messages will be implemented
-                        in upcoming phases.
+                        Live portfolio statistics are now connected to the
+                        Supabase database. Content management modules will
+                        become available as their implementation and
+                        verification are completed.
                     </p>
 
                     <p className="mt-3 text-xs font-mono text-violet-400">
-                        PORTFOLIO 2.0 &mdash; PHASE 4
+                        PORTFOLIO 2.0 &mdash; PHASE 5
                     </p>
 
                 </div>
 
             </section>
+
 
             {/* FOOTER */}
 
