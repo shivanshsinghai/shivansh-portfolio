@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 import {
     Routes,
@@ -25,7 +25,10 @@ import LogoutPendingScreen from
     "../admin/components/LogoutPendingScreen";
 
 import AdminLogin from "../admin/pages/AdminLogin";
-import AdminDashboard from "../admin/pages/AdminDashboard";
+import { ADMIN_ROUTES } from "../admin/config/adminRoutes";
+import { DEFAULT_ADMIN_PATH } from "../admin/config/adminNavigation";
+import AdminPageBoundary from "../admin/components/common/AdminPageBoundary";
+import AdminPageLoader from "../admin/components/common/AdminPageLoader";
 import Unauthorized from "../admin/pages/Unauthorized";
 import ResetPassword from "../admin/pages/ResetPassword";
 
@@ -293,7 +296,7 @@ export default function AppRoutes() {
                     index
                     element={
                         <Navigate
-                            to="/admin/dashboard"
+                            to={DEFAULT_ADMIN_PATH}
                             replace
                         />
                     }
@@ -342,10 +345,28 @@ export default function AppRoutes() {
 
                     <Route element={<AdminLayout />}>
 
-                        <Route
-                            path="dashboard"
-                            element={<AdminDashboard />}
-                        />
+                        {ADMIN_ROUTES.map(({ id, route, name, Component }) => (
+                            <Route
+                                key={id}
+                                path={route}
+                                element={
+                                    <AdminPageBoundary
+                                        key={id}
+                                        moduleId={id}
+                                    >
+                                        <Suspense
+                                            fallback={
+                                                <AdminPageLoader
+                                                    pageName={name}
+                                                />
+                                            }
+                                        >
+                                            <Component />
+                                        </Suspense>
+                                    </AdminPageBoundary>
+                                }
+                            />
+                        ))}
 
                     </Route>
 

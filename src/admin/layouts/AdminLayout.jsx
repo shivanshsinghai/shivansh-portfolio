@@ -8,88 +8,26 @@ import {
 } from "react-router-dom";
 
 import {
-  LayoutDashboard,
-  UserRound,
-  Code2,
-  GraduationCap,
-  Award,
-  FolderKanban,
-  BookOpen,
-  Mail,
-  Settings,
-  Lock,
-  ExternalLink,
-  ShieldCheck,
-  Menu,
-  X,
-  LogOut,
-  LoaderCircle,
+    Lock,
+    ExternalLink,
+    ShieldCheck,
+    Menu,
+    X,
+    LogOut,
+    LoaderCircle,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
 
 import LogoutDialog from "../components/LogoutDialog";
+import AdminBreadcrumbs from "../components/common/AdminBreadcrumbs";
+import { ADMIN_NAVIGATION } from "../config/adminNavigation";
 
 // ======================================================
 // PORTFOLIO 2.0 - ADMINISTRATOR LAYOUT
 // ======================================================
 
-const navigationItems = [
-  {
-    name: "Dashboard",
-    path: "/admin/dashboard",
-    icon: LayoutDashboard,
-    enabled: true,
-  },
-  {
-    name: "Profile",
-    path: "/admin/profile",
-    icon: UserRound,
-    enabled: false,
-  },
-  {
-    name: "Skills",
-    path: "/admin/skills",
-    icon: Code2,
-    enabled: false,
-  },
-  {
-    name: "Education",
-    path: "/admin/education",
-    icon: GraduationCap,
-    enabled: false,
-  },
-  {
-    name: "Certifications",
-    path: "/admin/certifications",
-    icon: Award,
-    enabled: false,
-  },
-  {
-    name: "Projects",
-    path: "/admin/projects",
-    icon: FolderKanban,
-    enabled: false,
-  },
-  {
-    name: "Publications",
-    path: "/admin/publications",
-    icon: BookOpen,
-    enabled: false,
-  },
-  {
-    name: "Messages",
-    path: "/admin/messages",
-    icon: Mail,
-    enabled: false,
-  },
-  {
-    name: "Settings",
-    path: "/admin/settings",
-    icon: Settings,
-    enabled: false,
-  },
-];
+const navigationItems = ADMIN_NAVIGATION;
 
 // ======================================================
 // ADMINISTRATOR LAYOUT COMPONENT
@@ -513,6 +451,8 @@ export default function AdminLayout() {
         {/* NESTED ADMINISTRATOR PAGES */}
 
         <main className="p-4 sm:p-8">
+
+          <AdminBreadcrumbs />
 
           <Outlet />
 

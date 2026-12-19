@@ -10,12 +10,12 @@ import {
     Library,
     Mail,
     RefreshCw,
-    UserRound,
     ArrowUpRight,
     Clock3,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+import { ADMIN_QUICK_ACTIONS } from "../../config/adminNavigation";
 
 import { useCMSResource } from "../../../hooks/useCMSResource";
 
@@ -117,62 +117,7 @@ const STAT_CARDS = [
 // QUICK ACTIONS CONFIGURATION
 // ======================================================
 
-const QUICK_ACTIONS = [
-
-    {
-        id: "profile",
-        title: "Manage Profile",
-        description: "Update personal information",
-        icon: UserRound,
-        path: "/admin/profile",
-        enabled: false,
-    },
-
-    {
-        id: "skills",
-        title: "Manage Skills",
-        description: "Organize skills and categories",
-        icon: Code2,
-        path: "/admin/skills",
-        enabled: false,
-    },
-
-    {
-        id: "education",
-        title: "Manage Education",
-        description: "Update education and training",
-        icon: GraduationCap,
-        path: "/admin/education",
-        enabled: false,
-    },
-
-    {
-        id: "certifications",
-        title: "Manage Certifications",
-        description: "Maintain professional credentials",
-        icon: Award,
-        path: "/admin/certifications",
-        enabled: false,
-    },
-
-    {
-        id: "projects",
-        title: "Manage Projects",
-        description: "Create and update projects",
-        icon: FolderGit2,
-        path: "/admin/projects",
-        enabled: false,
-    },
-
-    {
-        id: "publications",
-        title: "Manage Publications",
-        description: "Manage books and publications",
-        icon: Library,
-        path: "/admin/publications",
-        enabled: false,
-    },
-];
+const QUICK_ACTIONS = ADMIN_QUICK_ACTIONS;
 
 
 // ======================================================
