@@ -15,9 +15,7 @@ import {
 // ============================================================
 
 const educationResource = createCMSResource(
-
     "education",
-
     [
         "id",
         "degree",
@@ -29,7 +27,6 @@ const educationResource = createCMSResource(
         "created_at",
         "updated_at",
     ].join(","),
-
     validateEducation
 );
 
@@ -39,9 +36,7 @@ const educationResource = createCMSResource(
 // ============================================================
 
 const trainingResource = createCMSResource(
-
     "training",
-
     [
         "id",
         "title",
@@ -56,7 +51,6 @@ const trainingResource = createCMSResource(
         "created_at",
         "updated_at",
     ].join(","),
-
     validateTraining
 );
 
@@ -71,7 +65,6 @@ export function getEducation(
         isPublished,
     } = {}
 ) {
-
     return educationResource.list({
         signal,
         filters: {
@@ -92,12 +85,18 @@ export const createEducation =
     educationResource.create;
 
 
-export const updateEducation =
-    educationResource.update;
+export const updateEducation = (id, data, options = {}) =>
+    educationResource.update(id, data, {
+        expectedUpdatedAt:
+            options.expectedUpdatedAt ?? null,
+    });
 
 
-export const deleteEducation = (id) =>
-    educationResource.remove(id);
+export const deleteEducation = (id, options = {}) =>
+    educationResource.remove(id, undefined, {
+        expectedUpdatedAt:
+            options.expectedUpdatedAt ?? null,
+    });
 
 
 // ============================================================
@@ -111,7 +110,6 @@ export function getTraining(
         isOngoing,
     } = {}
 ) {
-
     return trainingResource.list({
         signal,
         filters: {
@@ -137,12 +135,18 @@ export const createTraining =
     trainingResource.create;
 
 
-export const updateTraining =
-    trainingResource.update;
+export const updateTraining = (id, data, options = {}) =>
+    trainingResource.update(id, data, {
+        expectedUpdatedAt:
+            options.expectedUpdatedAt ?? null,
+    });
 
 
-export const deleteTraining = (id) =>
-    trainingResource.remove(id);
+export const deleteTraining = (id, options = {}) =>
+    trainingResource.remove(id, undefined, {
+        expectedUpdatedAt:
+            options.expectedUpdatedAt ?? null,
+    });
 
 
 // ============================================================
@@ -150,7 +154,6 @@ export const deleteTraining = (id) =>
 // ============================================================
 
 export const educationService = Object.freeze({
-
     getEducation,
     getEducationById,
     createEducation,

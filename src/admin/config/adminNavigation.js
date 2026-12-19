@@ -51,7 +51,7 @@ const modules = [
         name: "Education",
         route: "education",
         icon: GraduationCap,
-        enabled: false,
+        enabled: true,
         quickAction: {
             title: "Manage Education",
             description: "Update education and training",
