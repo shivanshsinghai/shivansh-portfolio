@@ -616,6 +616,25 @@ function EducationWorkspace({ resource }) {
                 });
             }
 
+        } catch (caughtError) {
+            if (mountedRef.current) {
+                const details = getCMSErrorDetails(
+                    caughtError,
+                    { operation: "read" }
+                );
+
+                setRefreshRequired(true);
+
+                if (AUTH_ERRORS.includes(details.code)) {
+                    setAccessBlocked(true);
+                }
+
+                setFeedback({
+                    type: "error",
+                    title: "Refresh failed",
+                    message: details.message,
+                });
+            }
         } finally {
 
             operationLock.current = false;
