@@ -1,220 +1,80 @@
-
-import { Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 
 import {
     Routes,
     Route,
     Navigate,
-    Outlet,
     Link,
-    useLocation,
 } from "react-router-dom";
 
-import PublicPortfolio from "../PublicPortfolio";
-
-import { AuthProvider } from "../context/AuthProvider";
-import { useAuth } from "../hooks/useAuth";
-
-import ProtectedRoute from "./ProtectedRoute";
-import GuestRoute from "./GuestRoute";
-import MFARoute from "./MFARoute";
-
-import AdminLayout from "../admin/layouts/AdminLayout";
-
-import LogoutPendingScreen from
-    "../admin/components/LogoutPendingScreen";
-
-import AdminLogin from "../admin/pages/AdminLogin";
 import { ADMIN_ROUTES } from "../admin/config/adminRoutes";
 import { DEFAULT_ADMIN_PATH } from "../admin/config/adminNavigation";
 import AdminPageBoundary from "../admin/components/common/AdminPageBoundary";
 import AdminPageLoader from "../admin/components/common/AdminPageLoader";
-import Unauthorized from "../admin/pages/Unauthorized";
-import ResetPassword from "../admin/pages/ResetPassword";
 
-import MFASetup from "../admin/pages/MFASetup";
-import MFAVerify from "../admin/pages/MFAVerify";
+const PublicPortfolioRoute = lazy(
+    () => import("./PublicPortfolioRoute")
+);
 
+const AdminScope = lazy(
+    () => import("./AdminScope")
+);
 
-// ============================================
-// PUBLIC PORTFOLIO ROUTE
-// ============================================
+const ProtectedRoute = lazy(
+    () => import("./ProtectedRoute")
+);
 
-function PublicPortfolioRoute() {
+const GuestRoute = lazy(
+    () => import("./GuestRoute")
+);
 
-    const { hash } = useLocation();
+const MFARoute = lazy(
+    () => import("./MFARoute")
+);
 
-    useEffect(() => {
+const AdminLayout = lazy(
+    () => import("../admin/layouts/AdminLayout")
+);
 
-        if (!hash) {
+const AdminLogin = lazy(
+    () => import("../admin/pages/AdminLogin")
+);
 
-            window.scrollTo(0, 0);
+const MFASetup = lazy(
+    () => import("../admin/pages/MFASetup")
+);
 
-            return;
-        }
+const MFAVerify = lazy(
+    () => import("../admin/pages/MFAVerify")
+);
 
-        const timer = setTimeout(() => {
+const Unauthorized = lazy(
+    () => import("../admin/pages/Unauthorized")
+);
 
-            const element =
-                document.getElementById(hash.slice(1));
+const ResetPassword = lazy(
+    () => import("../admin/pages/ResetPassword")
+);
 
-            element?.scrollIntoView({
-                behavior: "auto",
-            });
-
-        }, 100);
-
-        return () => clearTimeout(timer);
-
-    }, [hash]);
-
-    return <PublicPortfolio />;
-}
-
-
-// ============================================
-// CENTRALIZED ADMIN SESSION GATE
-// ============================================
-
-function AdminSessionGate() {
-
-    const {
-        logoutPending,
-        isSigningOut,
-    } = useAuth();
-
-    // Pending logout takes priority over
-    // every administrator route.
-
-    if (logoutPending) {
-
-        return <LogoutPendingScreen />;
-    }
-
-    // Handle the active logout transition.
-
-    if (isSigningOut) {
-
-        return (
-
-            <div
-                role="status"
-                aria-live="polite"
-                className="
-                    flex min-h-screen items-center
-                    justify-center bg-[#050810]
-                    px-6 text-slate-100
-                "
-            >
-
-                <div
-                    className="
-                        flex flex-col items-center
-                        gap-5 text-center
-                    "
-                >
-
-                    <div
-                        aria-hidden="true"
-                        className="
-                            h-12 w-12 animate-spin
-                            rounded-full border-4
-                            border-slate-800
-                            border-t-cyan-400
-                            motion-reduce:animate-none
-                        "
-                    />
-
-                    <h2 className="text-lg font-semibold">
-                        Signing out securely...
-                    </h2>
-
-                    <p className="text-sm text-slate-400">
-                        Please wait a moment.
-                    </p>
-
-                </div>
-
-            </div>
-        );
-    }
-
-    // Continue to the requested administrator
-    // route when no logout operation is pending.
-
-    return <Outlet />;
-}
-
-
-// ============================================
-// ADMINISTRATOR AUTHENTICATION SCOPE
-// ============================================
-
-function AdminScope() {
-
-    useEffect(() => {
-
-        const previousTitle = document.title;
-
-        document.title =
-            "Administrator Portal | Shivansh Singh";
-
-        let robots =
-            document.querySelector('meta[name="robots"]');
-
-        const existed = Boolean(robots);
-
-        const previousContent =
-            robots?.getAttribute("content");
-
-        if (!robots) {
-
-            robots = document.createElement("meta");
-
-            robots.name = "robots";
-
-            document.head.appendChild(robots);
-        }
-
-        robots.content = "noindex, nofollow";
-
-        return () => {
-
-            document.title = previousTitle;
-
-            if (!existed) {
-
-                robots.remove();
-
-            } else if (previousContent !== null) {
-
-                robots.setAttribute(
-                    "content",
-                    previousContent
-                );
-
-            } else {
-
-                robots.removeAttribute("content");
-            }
-        };
-
-    }, []);
-
+function RouteLoader() {
     return (
-
-        <AuthProvider>
-
-            <AdminSessionGate />
-
-        </AuthProvider>
+        <div
+            role="status"
+            aria-live="polite"
+            className="flex min-h-screen items-center justify-center bg-[#050810] text-slate-100"
+        >
+            <div className="flex flex-col items-center gap-4">
+                <div
+                    aria-hidden="true"
+                    className="h-10 w-10 animate-spin rounded-full border-4 border-slate-800 border-t-cyan-400 motion-reduce:animate-none"
+                />
+                <p className="text-sm text-slate-400">
+                    Loading...
+                </p>
+            </div>
+        </div>
     );
 }
-
-
-// ============================================
-// NOT FOUND PAGE
-// ============================================
 
 function NotFound() {
 
@@ -273,6 +133,7 @@ export default function AppRoutes() {
 
     return (
 
+        <Suspense fallback={<RouteLoader />}>
         <Routes>
 
             {/* PUBLIC PORTFOLIO */}
@@ -404,5 +265,6 @@ export default function AppRoutes() {
             />
 
         </Routes>
+        </Suspense>
     );
 }
