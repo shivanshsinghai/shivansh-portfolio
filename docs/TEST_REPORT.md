@@ -1,5 +1,44 @@
 # Digital Portfolio 2.0 — Test Report
 
+> **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
+
+## 0. Phase 5 final verification evidence (2026-12-20)
+
+Developer terminal evidence: 6 test files, 72/72 tests passed, coverage exit 0, duration 3.52 s. Initial 41/42 run failed because the test expected the wrong exception class; assertion corrected to the actual URL error message, without changing production validation.
+
+| Suite | Passed |
+|---|---:|
+| CMS validation | 19/19 |
+| CMS errors | 15/15 |
+| CMS resource hook | 8/8 |
+| Unsaved changes | 7/7 |
+| ProtectedRoute | 10/10 |
+| CMS service authorization/concurrency | 13/13 |
+
+| Coverage metric (configured scope only) | Percent |
+|---|---:|
+| Statements | 37.44 |
+| Branches | 37.19 |
+| Functions | 35.86 |
+| Lines | 37.08 |
+| Hooks statements | 90.74 |
+| Utilities statements | 44.23 |
+| CMS services statements | 23.16 |
+| Routes statements | 16.41 |
+
+ProtectedRoute statement coverage 91.66%; other route files largely untested. No arbitrary threshold imposed. Coverage HTML at `coverage/index.html`. ESLint initially reported one generated `coverage/theme.js` warning; after adding coverage to global ignores, developer output shows no lint diagnostics (explicit final exit check pending). Build Vite 8.4.3 succeeded in 1.05 s, 2796 modules, entry 278.75 kB / gzip 89.06 kB; no >500 kB chunk warning. Git diff check passed and baseline pushed with clean tree before ESLint change.
+
+Historical developer-reported runtime evidence: Phase 5.13 23 general checks, 5 profile concurrency checks, 8 skill/education checks, 14 database assertions, 3 conditional simulated JWT assertions and 1 browser navigation check. The three JWT assertions are conditional because the final SQL success label alone does not prove the preceding block succeeded. Later resource correction 15 runtime checks, version correction 20 runtime checks and route split 8 runtime checks reported passed. These are not independent executions by ChatGPT; do not aggregate overlapping runs as unique tests. URL/category manual checks beyond the first six were not individually evidenced. Baseline counts: profile 1, categories 6, skills 31, education 3, training 2, certifications 3, projects 0, publications 1, settings 1. No claim of exhaustive RLS or production verification.
+
+### Outstanding verification
+- SPA Back/Forward dirty-form protection deferred; ordinary guarded links and beforeunload are supported.
+- Dedicated MFA cleanup, unexpected refresh rejection, GitHub-linked project and broader service/route tests remain outstanding.
+- Comprehensive live RLS authorization, recovery/multiple-factor and production deployment verification remain open. Mocked tests do not prove database security.
+- GitHub-linked identity/delete restrictions are application rules, not database immutability. Public portfolio still uses existing static data/GitHub integration; CMS edits are not yet wired to public rendering. PDF download flags are not access enforcement.
+- Messages/settings management, contact submission, GitHub synchronization and uploads are outside Phase 5 scope.
+
+---
+
 ## 1. Purpose
 
 This document maintains testing procedures, execution results, verification evidence, regression tests and outstanding testing requirements.

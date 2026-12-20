@@ -1,5 +1,39 @@
 # Digital Portfolio 2.0 — System Architecture
 
+> **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
+
+## 0. Implemented Phase 5 architecture (supersedes planned CMS descriptions)
+
+```mermaid
+flowchart TD
+  Router[React Router] --> Public[Lazy PublicPortfolioRoute]
+  Router --> Admin[Lazy AdminScope]
+  Admin --> Auth[AuthProvider and session guards]
+  Auth --> Layout[AdminLayout and lazy CMS pages]
+  Layout --> Hooks[useCMSResource and unsaved changes]
+  Hooks --> Services[CMS services and validation]
+  Services --> API[Supabase Data API]
+  API --> RLS[Active admin and AAL2 policies]
+  RLS --> DB[(PostgreSQL)]
+```
+
+- CMS services centralize validation, safe error mapping, pre/post authorization checks and versioned mutations. Updates/deletes require explicit `expectedUpdatedAt` and constrain the query by ID and `updated_at`; conflicts require refresh. Profile uses singleton-specific handling.
+- `useCMSResource` gates exposed data by owner/resource key, aborts stale requests, clears on auth failure and retains prior data on ordinary refresh failure. Skills/education reload handlers catch unexpected rejection and release submission locks.
+- Category deletion is protected by validated FK RESTRICT (`202612200005_restrict_skill_category_deletion.sql`) and child-count precheck; FK race errors receive friendly feedback. This supersedes any historical CASCADE description for skills/category.
+- Eleven tables, nineteen RLS policies, ten AAL2 administrative policies; 48 initial seeded content/settings rows. Public skills require published parent and child. Existing administrator identity and MFA enforcement remain separate.
+- `getSafeUrl` centralizes display-link validation; local asset paths allowed only where intended. MFA cancellation logs a sanitized cleanup warning and still attempts logout.
+- Public and admin routes are lazy split; entry JS 278.75 kB / gzip 89.06 kB versus prior 749.91 / 215.01 kB (entry only, not total initial transfer). No chunk exceeds 500 kB in reported build.
+- Vitest configuration is separate from production Vite configuration; coverage includes selected hooks, CMS utilities/services and routes.
+
+### Architectural limitations
+- SPA Back/Forward dirty-form protection deferred; ordinary guarded links and beforeunload are supported.
+- Dedicated MFA cleanup, unexpected refresh rejection, GitHub-linked project and broader service/route tests remain outstanding.
+- Comprehensive live RLS authorization, recovery/multiple-factor and production deployment verification remain open. Mocked tests do not prove database security.
+- GitHub-linked identity/delete restrictions are application rules, not database immutability. Public portfolio still uses existing static data/GitHub integration; CMS edits are not yet wired to public rendering. PDF download flags are not access enforcement.
+- Messages/settings management, contact submission, GitHub synchronization and uploads are outside Phase 5 scope.
+
+---
+
 ## 1. Architecture Overview
 
 Digital Portfolio 2.0 follows a client-server architecture using a React frontend and Supabase as a Backend-as-a-Service (BaaS).
@@ -764,5 +798,3 @@ The six SSOT documents were cross-reviewed as a documentation package. No applic
 **Architectural Baseline:** 2026-12-18\
 **Documentation Version:** 1.0\
 **Maintainer:** Shivansh Singh
-
-

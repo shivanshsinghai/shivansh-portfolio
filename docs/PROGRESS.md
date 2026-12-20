@@ -1,5 +1,39 @@
 # Digital Portfolio 2.0 — Development Progress
 
+> **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
+
+## 0. Phase 5 closeout and authoritative resume point
+
+5.1 assessment, 5.2 planning, 5.3 services, 5.4 reusable components, 5.5 dashboard, 5.6 routing, 5.7 profile, 5.8 skills, 5.9 education, 5.10 certifications, 5.11 projects, 5.12 publications, 5.13 consolidated verification and 5.14 review/corrections are complete for development scope. 5.15 is the final documentation/configuration synchronization (pending commit/push). After successful synchronization: 15/15 Phase 5 milestones complete with conditions. Resume dynamic public portfolio integration according to the existing roadmap; do not repeat Phase 5 or invent new phase numbering.
+
+| Milestone | Commit | Result |
+|---|---|---|
+| 5.3–5.5 | 3ceb5de | Validation/errors, CMS services, reusable components and dashboard |
+| 5.6 | 18f9259 | Navigation and lazy CMS routes |
+| 5.7 | 752a498 | Profile management |
+| 5.8 | 236c7e9 | Skills/categories, RESTRICT migration, unsaved changes |
+| 5.9 | da0ff46 | Education/training |
+| 5.10 | 7622eeb | Certifications |
+| 5.11 | f0c5d54 | Projects |
+| 5.12–5.13 | c497a6a | Publications and consolidated review baseline |
+| 5.14.4.1 | 2b76cd5 | Resource ownership, clear and cancellation |
+| 5.14.4.2 | e876eb9 | Explicit record versions |
+| 5.14.4.3 | 7fc814a | Shared URL validation and FK feedback |
+| 5.14.4.4 | bbf9c51 | MFA cleanup diagnostics and logout feedback |
+| 5.14.4.5 | 7523817 | Unexpected refresh failure handling |
+| 5.14.4.6 | Deferred | SPA history blocker migration |
+| 5.14.4.7 | b6afde8 | Public/admin route bundle split |
+| 5.14.4.8 | 11cc5ae | Vitest regression suite |
+
+### Open technical debt
+- SPA Back/Forward dirty-form protection deferred; ordinary guarded links and beforeunload are supported.
+- Dedicated MFA cleanup, unexpected refresh rejection, GitHub-linked project and broader service/route tests remain outstanding.
+- Comprehensive live RLS authorization, recovery/multiple-factor and production deployment verification remain open. Mocked tests do not prove database security.
+- GitHub-linked identity/delete restrictions are application rules, not database immutability. Public portfolio still uses existing static data/GitHub integration; CMS edits are not yet wired to public rendering. PDF download flags are not access enforcement.
+- Messages/settings management, contact submission, GitHub synchronization and uploads are outside Phase 5 scope.
+
+---
+
 ## 1. Project Status
 
 | Attribute | Status |
@@ -9,8 +43,8 @@
 | Development Branch | portfolio-v2 |
 | Production Branch | main (deployment mapping pending verification) |
 | Current Development Phase | Phase 5 |
-| Current Development Step | Step 5.2.8 — SSOT documentation synchronization (package reviewed; repository sync pending) |
-| Parallel Milestone | SSOT-01 completed; Phase 5.2 planning closeout |
+| Current Development Step | Phase 5.15 — final SSOT and ESLint checkpoint pending |
+| Parallel Milestone | Phase 5.14 approved with conditions |
 | Project Status | Active Development |
 | Baseline Date | 2026-12-19 |
 | Last Documentation Review | 2026-12-20 |
@@ -19,9 +53,9 @@
 
 Repository: https://github.com/shivanshsinghai/shivansh-portfolio
 
-Last confirmed synchronized application commit: `e12ef0620a69937bb0c92fbb228a064be6046a67`
+Last confirmed synchronized application commit: `11cc5ae648c4e88f5982050a7c40e558131a16ad`
 
-Commit: fix: address phase 4 independent review findings and update SSOT
+Commit: test: establish automated CMS security and regression suite
 
 ### Working Tree Status
 
@@ -53,7 +87,7 @@ Git commit and push status must be tracked separately from implementation and te
 | Phase 2 | Supabase Integration | COMPLETED |
 | Phase 3 | Database Architecture and Security | REPORTED COMPLETE — committed implementation verified |
 | Phase 4 | Authentication and Administrative Foundation | IMPLEMENTATION COMPLETE — extended verification open |
-| Phase 5 | Administrative Dashboard and CMS | IN PROGRESS |
+| Phase 5 | Administrative Dashboard and CMS | 14/15 complete; final sync pending |
 | Future Phases | Existing development roadmap | PENDING |
 
 The existing development roadmap must not be replaced or renumbered during SSOT establishment.
@@ -270,55 +304,13 @@ Technical debt must be addressed at an appropriate development milestone without
 
 ## 12. Upcoming Development Tasks
 
-Immediate priority:
-
-- Copy the reviewed six-file documentation package into the repository `docs/` directory; inspect `git diff` and confirm no unrelated files are staged.
-- Run the documentation checks, commit and push the approved documentation update, then verify local/remote parity.
-- Only after synchronization, mark Phase 5.2.8 complete and begin 5.3.1 `cmsValidation.js`. Preserve deferred verification.
-
-Subsequent development areas:
-
-- Dynamic portfolio data integration.
-- Administrative content management.
-- Contact message functionality.
-- Website settings management.
-- Performance optimization.
-- Security and functional testing.
-- Production deployment preparation.
-
-These areas must follow the existing approved development roadmap.
+- Install this final SSOT package, review changes, commit with ESLint coverage ignore and push. Confirm parity and clean tree.
+- Resume dynamic public portfolio data integration according to the existing roadmap after synchronization.
+- Preserve outstanding verification and technical debt in section 0.
 
 ## 13. Development Session Handoff
 
-### Last Completed SSOT Step
-
-SSOT-01.10 — Documentation committed, pushed and verified.
-
-Initial documentation commit: c5d12a0
-
-### Current SSOT Status
-
-COMPLETED — 2026-12-19.
-
-### Next Action
-
-Install Phase 5.2 documentation and review staged changes before commit.
-### Application Development Resume Point
-
-Step 5.3.1 after Phase 5.2.8 synchronization.
-
-### Important Instructions for AI Assistants
-
-- Read PROJECT_CONTEXT.md before proposing changes.
-- Read ARCHITECTURE.md before architectural modifications.
-- Read PROGRESS.md to identify the current checkpoint.
-- Read TEST_REPORT.md before claiming verification success.
-- Read AI_REVIEW.md before addressing review findings.
-- Inspect the latest source code before implementation.
-- Verify the current branch, commit and working tree.
-- Do not repeat previously implemented work unnecessarily.
-- Do not overwrite uncommitted development changes.
-- Do not assume GitHub contains the latest local implementation.
+Current source baseline: `11cc5ae648c4e88f5982050a7c40e558131a16ad`. Phase 5.15 synchronization pending. Earlier planning records below are historical; do not restart 5.3.1. Read all six SSOT documents and inspect current source before implementation.
 
 ## 13.1 Phase 5 — approved implementation roadmap
 
@@ -369,7 +361,7 @@ Phase 5.4: PageHeader/StatCard; LoadingState/EmptyState/ErrorState; StatusBadge/
 
 Phase 5.5: service integration, statistic cards, quick actions, preserve security overview, loading/error/refresh, verification (5.5.1–5.5.6). Phase 5.6 prepares protected navigation and lazy loading; enable routes only when modules exist. Each module: forms, page, services, validation/feedback, route, essential CRUD verification. No production readiness claim.
 
-After this package is installed, reviewed, committed and pushed, record Phase 5.2 as complete and resume 5.3.1; do not invent the future commit hash. This review session did not access the local Git repository or remote.
+Historical Phase 5.2 handoff (superseded by section 0). This review session did not access the local Git repository or remote.
 
 ## 14. Progress Maintenance Rules
 

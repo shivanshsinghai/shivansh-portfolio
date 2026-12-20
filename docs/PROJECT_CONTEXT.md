@@ -1,5 +1,22 @@
 # Digital Portfolio 2.0 — Project Context
 
+> **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
+
+## 0. Current project scope and handoff
+
+Phase 5 delivers a private administrator dashboard and six content modules: profile, skills/categories, education/training, certifications, projects and publications. Supabase Auth, active-admin checks and AAL2 RLS protect administrative operations. Public rendering remains on the existing data sources. Next development area is dynamic public portfolio integration, following the existing roadmap; confirm its detailed numbering and scope before coding.
+
+Testing stack: Vitest 5.1.2, V8 coverage, React Testing Library, jsdom and jest-dom. Use `npm run test`, `npm run test:watch`, `npm run test:coverage`, `npm run lint` and `npm run build`. Generated coverage is ignored by Git and, in the pending final checkpoint, ESLint.
+
+### Remaining scope and conditions
+- SPA Back/Forward dirty-form protection deferred; ordinary guarded links and beforeunload are supported.
+- Dedicated MFA cleanup, unexpected refresh rejection, GitHub-linked project and broader service/route tests remain outstanding.
+- Comprehensive live RLS authorization, recovery/multiple-factor and production deployment verification remain open. Mocked tests do not prove database security.
+- GitHub-linked identity/delete restrictions are application rules, not database immutability. Public portfolio still uses existing static data/GitHub integration; CMS edits are not yet wired to public rendering. PDF download flags are not access enforcement.
+- Messages/settings management, contact submission, GitHub synchronization and uploads are outside Phase 5 scope.
+
+---
+
 ## 1. Project Information
 
 | Attribute | Details |
@@ -308,7 +325,7 @@ Updated: 2026-12-20
 - Latest lint and build passed; six essential runtime checks reported passed by developer.
 - Brevo SMTP configured; do not store credentials in Git.
 - Ten administrative policies require AAL2; AAL1 administrator identity checks remain separate.
-- SSOT-01 completed. Current checkpoint: Step 5.2.8 documentation installation and synchronization; next 5.3.1.
+- SSOT-01 completed. Current checkpoint: Phase 5.15 final synchronization; next dynamic public integration per existing roadmap.
 - Extended recovery, multiple-factor, live database write and production checks remain outstanding. Production readiness is not established.
 
 Refer to PROGRESS.md and TEST_REPORT.md for evidence.
@@ -331,7 +348,3 @@ Routine development progress should be recorded in `PROGRESS.md`, rather than re
 **Project Owner:** Shivansh Singh\
 **Project:** Digital Portfolio 2.0\
 **Documentation Version:** 1.0
-
-
-
-

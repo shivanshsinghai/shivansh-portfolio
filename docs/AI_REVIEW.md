@@ -1,5 +1,41 @@
 # Digital Portfolio 2.0 — AI Review Register
 
+> **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
+
+## 0. Phase 5 independent review and correction dispositions
+
+Gemini's initial review was incomplete because the source export was truncated. Six subsequent packages covered 93 selected files across reports (not one simultaneous review). Final independent verdict at `c497a6a`: APPROVED WITH CONDITIONS, 90.5/120 (75.42%). This is a historical score, not a fresh score for the corrected baseline. ChatGPT's closeout approval is conditional and does not imply a second Gemini audit of the final commit.
+
+| Milestone | Commit | Result |
+|---|---|---|
+| 5.3–5.5 | 3ceb5de | Validation/errors, CMS services, reusable components and dashboard |
+| 5.6 | 18f9259 | Navigation and lazy CMS routes |
+| 5.7 | 752a498 | Profile management |
+| 5.8 | 236c7e9 | Skills/categories, RESTRICT migration, unsaved changes |
+| 5.9 | da0ff46 | Education/training |
+| 5.10 | 7622eeb | Certifications |
+| 5.11 | f0c5d54 | Projects |
+| 5.12–5.13 | c497a6a | Publications and consolidated review baseline |
+| 5.14.4.1 | 2b76cd5 | Resource ownership, clear and cancellation |
+| 5.14.4.2 | e876eb9 | Explicit record versions |
+| 5.14.4.3 | 7fc814a | Shared URL validation and FK feedback |
+| 5.14.4.4 | bbf9c51 | MFA cleanup diagnostics and logout feedback |
+| 5.14.4.5 | 7523817 | Unexpected refresh failure handling |
+| 5.14.4.6 | Deferred | SPA history blocker migration |
+| 5.14.4.7 | b6afde8 | Public/admin route bundle split |
+| 5.14.4.8 | 11cc5ae | Vitest regression suite |
+
+Review decisions: missing-version fallback was defensive rather than reachable through normal wrappers; removed anyway. Category count/delete race is protected by DB RESTRICT, with improved error mapping. Profile pre/post authorization checks retained. Seed migration remains versioned rather than silently idempotent. Mojibake not reproduced in strict UTF-8 export. BrowserRouter SPA POP gap accepted as deferred technical debt; no fragile history trapping. Main bundle split measured; automated regression foundation added. All eight correction dispositions recorded, seven implemented and one deferred. Generated coverage lint warning corrected locally by ignoring `coverage` (pending final commit).
+
+Remaining conditions:
+- SPA Back/Forward dirty-form protection deferred; ordinary guarded links and beforeunload are supported.
+- Dedicated MFA cleanup, unexpected refresh rejection, GitHub-linked project and broader service/route tests remain outstanding.
+- Comprehensive live RLS authorization, recovery/multiple-factor and production deployment verification remain open. Mocked tests do not prove database security.
+- GitHub-linked identity/delete restrictions are application rules, not database immutability. Public portfolio still uses existing static data/GitHub integration; CMS edits are not yet wired to public rendering. PDF download flags are not access enforcement.
+- Messages/settings management, contact submission, GitHub synchronization and uploads are outside Phase 5 scope.
+
+---
+
 ## 1. Purpose
 
 This document maintains technical review findings, security observations, recommendations and resolutions throughout the development of Digital Portfolio 2.0.
