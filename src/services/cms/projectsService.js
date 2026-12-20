@@ -1,4 +1,3 @@
-
 import {
     validateProject,
     validateBoolean,
@@ -14,6 +13,46 @@ import {
 import {
     createCMSResource,
 } from "./skillsService";
+
+
+// ============================================================
+// PROJECT VALIDATION AND SOURCE PROTECTION
+// ============================================================
+
+function validateProjectMutation(data, options = {}) {
+
+    const payload = validateProject(data, options);
+
+    if (options.mode === "update" && options.current) {
+
+        const current = options.current;
+
+        const sourceChanged =
+            Object.hasOwn(payload, "source_type") &&
+            payload.source_type !== current.source_type;
+
+        const repositoryChanged =
+            Object.hasOwn(payload, "github_repo_id") &&
+            String(payload.github_repo_id) !==
+                String(current.github_repo_id);
+
+        if (sourceChanged || repositoryChanged) {
+
+            const error = new CMSError(
+                CMS_ERROR_CODES.CONFLICT,
+                { operation: "update" }
+            );
+
+            error.message =
+                "Project source and GitHub repository identity " +
+                "cannot be changed through the CMS.";
+
+            throw error;
+        }
+    }
+
+    return payload;
+}
 
 
 // ============================================================
@@ -42,7 +81,7 @@ const projectResource = createCMSResource(
         "updated_at",
     ].join(","),
 
-    validateProject
+    validateProjectMutation
 );
 
 
@@ -61,7 +100,9 @@ export function getProjects(
 
     return projectResource.list({
         signal,
+
         filters: {
+
             is_published:
                 isPublished == null
                     ? undefined
@@ -93,18 +134,29 @@ export const createProject =
     projectResource.create;
 
 
-export const updateProject =
-    projectResource.update;
+export function updateProject(id, data, options = {}) {
+
+    return projectResource.update(
+        id,
+        data,
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
+        }
+    );
+}
 
 
 // ============================================================
 // PROJECT DELETION
 // ============================================================
 
-export async function deleteProject(id) {
+export async function deleteProject(id, options = {}) {
 
     return projectResource.remove(
+
         id,
+
         async (project) => {
 
             // Preserve GitHub repository visibility overrides.
@@ -124,6 +176,11 @@ export async function deleteProject(id) {
 
                 throw error;
             }
+        },
+
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
         }
     );
 }
@@ -133,19 +190,35 @@ export async function deleteProject(id) {
 // PROJECT VISIBILITY
 // ============================================================
 
-export function setProjectPublished(id, isPublished) {
+export function setProjectPublished(
+    id,
+    isPublished,
+    options = {}
+) {
 
-    return updateProject(id, {
-        is_published: isPublished,
-    });
+    return updateProject(
+        id,
+        {
+            is_published: isPublished,
+        },
+        options
+    );
 }
 
 
-export function setProjectFeatured(id, isFeatured) {
+export function setProjectFeatured(
+    id,
+    isFeatured,
+    options = {}
+) {
 
-    return updateProject(id, {
-        is_featured: isFeatured,
-    });
+    return updateProject(
+        id,
+        {
+            is_featured: isFeatured,
+        },
+        options
+    );
 }
 
 

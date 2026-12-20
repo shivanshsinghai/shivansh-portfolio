@@ -73,7 +73,7 @@ const modules = [
         name: "Projects",
         route: "projects",
         icon: FolderKanban,
-        enabled: false,
+        enabled: true,
         quickAction: {
             title: "Manage Projects",
             description: "Create and update projects",
