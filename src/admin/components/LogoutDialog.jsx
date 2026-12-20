@@ -115,7 +115,7 @@ export default function LogoutDialog({
     } catch {
       setLocalError(
         "Unable to confirm logout. " +
-          "Please reconnect and try again."
+          "Please try again."
       );
     } finally {
       submittingRef.current = false;

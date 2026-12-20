@@ -55,7 +55,7 @@ export default function LogoutPendingScreen() {
     } catch {
       setLocalError(
         "Logout could not be confirmed. " +
-          "Please check your connection and retry."
+          "Please retry to complete logout."
       );
     } finally {
       retryLockRef.current = false;
@@ -350,7 +350,7 @@ export default function LogoutPendingScreen() {
           >
             Dashboard access remains blocked in
             this tab while logout is incomplete.
-            Reconnect to the internet and retry.
+            Check your connection if necessary, then retry.
           </p>
         </div>
 

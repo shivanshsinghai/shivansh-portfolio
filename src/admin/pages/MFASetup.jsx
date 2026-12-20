@@ -81,7 +81,7 @@ export default function MFASetup() {
             enrollment.factorId
           );
         } catch {
-          // Logout must still be attempted.
+          console.warn("MFA enrollment cleanup could not be confirmed. Continuing logout.");
         }
       }
 
