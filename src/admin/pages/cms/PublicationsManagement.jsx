@@ -1,0 +1,945 @@
+import { useEffect, useRef, useState } from "react";
+
+import {
+    BookOpen,
+    Globe,
+    FileText,
+    RefreshCw,
+    Plus,
+    ExternalLink,
+} from "lucide-react";
+
+import useCMSResource from "../../../hooks/useCMSResource";
+import { useUnsavedChanges } from "../../../hooks/useUnsavedChanges";
+
+import {
+    getPublications,
+    createPublication,
+    updatePublication,
+    deletePublication,
+} from "../../../services/cms/publicationsService";
+
+import {
+    validatePublication,
+    validateUrl,
+} from "../../../utils/cmsValidation";
+
+import {
+    CMS_ERROR_CODES,
+    getCMSErrorDetails,
+} from "../../../utils/cmsErrors";
+
+import PublicationForm from "../../forms/PublicationForm";
+
+import PageHeader from "../../components/common/PageHeader";
+import StatCard from "../../components/common/StatCard";
+import DataTable from "../../components/common/DataTable";
+import SearchBar from "../../components/common/SearchBar";
+import StatusBadge from "../../components/common/StatusBadge";
+import ConfirmDialog from "../../components/common/ConfirmDialog";
+import OperationFeedback from "../../components/common/OperationFeedback";
+import LoadingState from "../../components/common/LoadingState";
+import ErrorState from "../../components/common/ErrorState";
+
+
+// ============================================================
+// DEFAULT VALUES AND CONFIGURATION
+// ============================================================
+
+const EMPTY_PUBLICATION = {
+    title: "",
+    subtitle: "",
+    author: "",
+    category: "",
+    publication_type: "Book",
+    publication_date: "",
+    genre: "",
+    description: "",
+    chapters: "",
+    pages: "",
+    themes: "",
+    cover_image_url: "",
+    pdf_url: "",
+    download_filename: "",
+    display_order: "0",
+    is_free: true,
+    allow_download: true,
+    is_published: false,
+};
+
+const AUTH_ERRORS = [
+    CMS_ERROR_CODES.SESSION_EXPIRED,
+    CMS_ERROR_CODES.PERMISSION_DENIED,
+    CMS_ERROR_CODES.MFA_REQUIRED,
+];
+
+const REFRESH_ERRORS = [
+    ...AUTH_ERRORS,
+    CMS_ERROR_CODES.CONFLICT,
+    CMS_ERROR_CODES.NOT_FOUND,
+];
+
+const BUTTON_STYLE =
+    "inline-flex items-center justify-center gap-2 rounded-xl " +
+    "border border-slate-700 bg-slate-900 px-4 py-2.5 " +
+    "text-sm text-slate-300 transition hover:border-cyan-500/40 " +
+    "hover:text-cyan-400 disabled:cursor-not-allowed disabled:opacity-50";
+
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+function createValues(record = null) {
+
+    if (!record) {
+        return { ...EMPTY_PUBLICATION };
+    }
+
+    return {
+        ...EMPTY_PUBLICATION,
+        title: record.title ?? "",
+        subtitle: record.subtitle ?? "",
+        author: record.author ?? "",
+        category: record.category ?? "",
+        publication_type: record.publication_type ?? "",
+        publication_date: record.publication_date ?? "",
+        genre: record.genre ?? "",
+        description: Array.isArray(record.description) ? record.description.join("\n\n") : "",
+        chapters: String(record.chapters ?? ""),
+        pages: String(record.pages ?? ""),
+        themes: Array.isArray(record.themes) ? record.themes.join("\n") : "",
+        cover_image_url: record.cover_image_url ?? "",
+        pdf_url: record.pdf_url ?? "",
+        download_filename: record.download_filename ?? "",
+        display_order: String(record.display_order ?? 0),
+        is_free: Boolean(record.is_free),
+        allow_download: Boolean(record.allow_download),
+        is_published: Boolean(record.is_published),
+    };
+}
+
+
+function getChanges(values, baseline) {
+
+    return Object.fromEntries(
+        Object.entries(values).filter(
+            ([key, value]) => value !== baseline[key]
+        )
+    );
+}
+
+
+function requiresRefresh(details) {
+
+    return (
+        REFRESH_ERRORS.includes(details.code) ||
+        details.outcomeUncertain ||
+        details.mutationCommitted
+    );
+}
+
+
+function getSafePublicationUrl(value) {
+    try {
+        return validateUrl(value, { allowLocal: true });
+    } catch {
+        return null;
+    }
+}
+
+
+// ============================================================
+// TABLE COLUMNS
+// ============================================================
+
+const COLUMNS = [
+    { key: "title", label: "Publication", render: (record) => (
+        <div className="min-w-48"><p className="font-medium text-slate-100">{record.title}</p>
+        <p className="text-xs text-slate-400">{record.author}</p></div>
+    ) },
+    { key: "publication_type", label: "Type" },
+    { key: "pages", label: "Pages" },
+    { key: "pdf_url", label: "PDF", render: (record) => renderPublicationLink(record.pdf_url, "Open PDF") },
+    { key: "is_free", label: "Access", render: (record) => record.is_free ? "Free" : "Not free" },
+    { key: "allow_download", label: "Download", render: (record) => record.allow_download ? "Allowed" : "Disabled" },
+    { key: "display_order", label: "Order" },
+    { key: "is_published", label: "Status", render: (record) => <StatusBadge status={record.is_published} /> },
+];
+
+function renderPublicationLink(value, label) {
+    const url = getSafePublicationUrl(value);
+    return url ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-400">{label}<ExternalLink size={14} /></a> : "-";
+}
+
+// ============================================================
+// PUBLICATIONS WORKSPACE
+// ============================================================
+
+function PublicationsWorkspace({ resource }) {
+
+    const {
+        data,
+        refresh,
+        refreshing,
+        error,
+    } = resource;
+
+    const records = data ?? [];
+
+    const [search, setSearch] = useState("");
+    const [publicationFilter, setPublicationFilter] =
+        useState("all");
+
+    const [accessFilter, setAccessFilter] = useState("all");
+    const [downloadFilter, setDownloadFilter] = useState("all");
+    const [editor, setEditor] = useState(null);
+    const [values, setValues] =
+        useState({ ...EMPTY_PUBLICATION });
+
+    const [fieldErrors, setFieldErrors] = useState({});
+    const [feedback, setFeedback] = useState(null);
+    const [confirmation, setConfirmation] = useState(null);
+
+    const [submitting, setSubmitting] = useState(false);
+    const [refreshRequired, setRefreshRequired] = useState(false);
+    const [accessBlocked, setAccessBlocked] = useState(false);
+
+    const operationLock = useRef(false);
+    const mountedRef = useRef(false);
+
+    const busy = submitting || refreshing;
+
+    const dirty = Boolean(
+        editor &&
+        Object.keys(
+            getChanges(values, editor.baseline)
+        ).length > 0
+    );
+
+    const controlsDisabled =
+        busy ||
+        refreshRequired ||
+        accessBlocked ||
+        Boolean(error);
+
+    const publishedCount = records.filter(
+        (record) => record.is_published
+    ).length;
+
+    const draftCount = records.length - publishedCount;
+
+    const query = search.trim().toLowerCase();
+
+    const filteredRecords = records.filter((record) => {
+
+        const matchesPublication =
+            publicationFilter === "all" ||
+            (
+                publicationFilter === "published" &&
+                record.is_published
+            ) ||
+            (
+                publicationFilter === "draft" &&
+                !record.is_published
+            );
+
+        const searchableText = [
+            record.title, record.subtitle, record.author, record.category,
+            record.publication_type, record.genre,
+            ...(Array.isArray(record.description) ? record.description : []),
+            ...(Array.isArray(record.themes) ? record.themes : []),
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        return (
+            matchesPublication &&
+            (accessFilter === "all" || Boolean(record.is_free) === (accessFilter === "free")) &&
+            (downloadFilter === "all" || Boolean(record.allow_download) === (downloadFilter === "allowed")) &&
+            searchableText.includes(query)
+        );
+    });
+
+
+    useEffect(() => {
+
+        mountedRef.current = true;
+
+        return () => {
+            mountedRef.current = false;
+        };
+
+    }, []);
+
+    useUnsavedChanges(dirty, submitting);
+
+
+    // ========================================================
+    // EDITOR OPERATIONS
+    // ========================================================
+
+    function closeEditor() {
+
+        setEditor(null);
+        setValues({ ...EMPTY_PUBLICATION });
+        setFieldErrors({});
+    }
+
+
+    function openEditor(record = null) {
+
+        if (controlsDisabled || operationLock.current) {
+            return;
+        }
+
+        const baseline = createValues(record);
+
+        setEditor({
+            mode: record ? "edit" : "create",
+            id: record?.id ?? null,
+            expectedUpdatedAt: record?.updated_at ?? null,
+            record,
+            baseline,
+        });
+
+        setValues({ ...baseline });
+        setFieldErrors({});
+        setFeedback(null);
+    }
+
+
+    function handleChange(value, name) {
+
+        setValues((previous) => ({
+            ...previous,
+            [name]: value,
+        }));
+
+        setFieldErrors((previous) => {
+
+            const next = { ...previous };
+
+            delete next[name];
+            delete next._form;
+
+            return next;
+        });
+    }
+
+
+    function handleCancel() {
+
+        if (busy || operationLock.current) {
+            return;
+        }
+
+        if (dirty) {
+
+            setConfirmation({
+                type: "discard",
+                title: "Discard unsaved changes?",
+                message:
+                    "Your unsaved publication changes will be lost.",
+                confirmLabel: "Discard Changes",
+            });
+
+            return;
+        }
+
+        closeEditor();
+    }
+
+
+    // ========================================================
+    // ERROR HANDLING
+    // ========================================================
+
+    function reportFailure(caught, operation) {
+
+        if (!mountedRef.current) {
+            return;
+        }
+
+        const details = getCMSErrorDetails(
+            caught,
+            { operation }
+        );
+
+        if (details.fieldErrors) {
+            setFieldErrors(details.fieldErrors);
+        }
+
+        if (requiresRefresh(details)) {
+            setRefreshRequired(true);
+        }
+
+        if (AUTH_ERRORS.includes(details.code)) {
+            setAccessBlocked(true);
+        }
+
+        setFeedback({
+            type: requiresRefresh(details)
+                ? "warning"
+                : "error",
+
+            title: "Operation could not be completed",
+            message: details.message,
+        });
+    }
+
+
+    async function refreshAfterMutation(message) {
+
+        if (!mountedRef.current) {
+            return;
+        }
+
+        setRefreshRequired(true);
+
+        const result = await refresh();
+
+        if (!mountedRef.current) {
+            return;
+        }
+
+        if (result?.ok) {
+
+            setRefreshRequired(false);
+            setAccessBlocked(false);
+
+            setFeedback({
+                type: "success",
+                title: "Success",
+                message,
+            });
+
+        } else {
+
+            if (AUTH_ERRORS.includes(result?.error?.code)) {
+                setAccessBlocked(true);
+            }
+
+            setFeedback({
+                type: "warning",
+                title: "Changes saved; refresh required",
+                message:
+                    `${message} Reload records before making further changes.`,
+            });
+        }
+    }
+
+
+    // ========================================================
+    // CREATE AND UPDATE
+    // ========================================================
+
+    async function handleSubmit(event) {
+
+        event.preventDefault();
+
+        if (
+            !editor ||
+            controlsDisabled ||
+            operationLock.current
+        ) {
+            return;
+        }
+
+        const editing = editor.mode === "edit";
+
+        const input = editing
+            ? getChanges(values, editor.baseline)
+            : { ...values };
+
+        if (editing && Object.keys(input).length === 0) {
+            return;
+        }
+
+        operationLock.current = true;
+        setSubmitting(true);
+        setFieldErrors({});
+        setFeedback(null);
+
+        try {
+
+            const payload = validatePublication(
+                input,
+                {
+                    mode: editing ? "update" : "create",
+                    current: editor.record,
+                }
+            );
+
+            if (editing) {
+
+                await updatePublication(
+                    editor.id,
+                    payload,
+                    {
+                        expectedUpdatedAt:
+                            editor.expectedUpdatedAt,
+                    }
+                );
+
+            } else {
+
+                await createPublication(payload);
+            }
+
+            if (!mountedRef.current) {
+                return;
+            }
+
+            closeEditor();
+
+            await refreshAfterMutation(
+                editing
+                    ? "Publication updated successfully."
+                    : "Publication created successfully."
+            );
+
+        } catch (caught) {
+
+            reportFailure(
+                caught,
+                editing ? "update" : "create"
+            );
+
+        } finally {
+
+            operationLock.current = false;
+
+            if (mountedRef.current) {
+                setSubmitting(false);
+            }
+        }
+    }
+
+
+    // ========================================================
+    // DELETE OPERATIONS
+    // ========================================================
+
+    function requestDelete(record) {
+
+
+        if (
+            controlsDisabled ||
+            editor ||
+            operationLock.current
+        ) {
+            return;
+        }
+
+        setConfirmation({
+            type: "delete",
+            title: "Delete publication?",
+            message:
+                `Are you sure you want to delete "${record.title}"? ` +
+                "This action cannot be undone.",
+
+            confirmLabel: "Delete Publication",
+
+            record: {
+                id: record.id,
+                updated_at: record.updated_at,
+            },
+        });
+    }
+
+
+    async function handleDelete(record) {
+
+        if (controlsDisabled || operationLock.current) {
+            return;
+        }
+
+        operationLock.current = true;
+        setSubmitting(true);
+        setFeedback(null);
+
+        try {
+
+            await deletePublication(
+                record.id,
+                {
+                    expectedUpdatedAt: record.updated_at,
+                }
+            );
+
+            if (!mountedRef.current) {
+                return;
+            }
+
+            setConfirmation(null);
+
+            await refreshAfterMutation(
+                "Publication deleted successfully."
+            );
+
+        } catch (caught) {
+
+            if (mountedRef.current) {
+                setConfirmation(null);
+            }
+
+            reportFailure(caught, "delete");
+
+        } finally {
+
+            operationLock.current = false;
+
+            if (mountedRef.current) {
+                setSubmitting(false);
+            }
+        }
+    }
+
+
+    // ========================================================
+    // REFRESH AND RECOVERY
+    // ========================================================
+
+    async function reloadRecords() {
+
+        if (busy || operationLock.current) {
+            return;
+        }
+
+        operationLock.current = true;
+        setSubmitting(true);
+        setConfirmation(null);
+
+        try {
+
+            const result = await refresh();
+
+            if (!mountedRef.current) {
+                return;
+            }
+
+            if (result?.ok) {
+
+                closeEditor();
+                setRefreshRequired(false);
+                setAccessBlocked(false);
+
+                setFeedback({
+                    type: "success",
+                    title: "Records refreshed",
+                    message:
+                        "The latest publication records have been loaded.",
+                });
+
+            } else {
+
+                setRefreshRequired(true);
+
+                if (AUTH_ERRORS.includes(result?.error?.code)) {
+                    setAccessBlocked(true);
+                }
+
+                setFeedback({
+                    type: "error",
+                    title: "Refresh failed",
+                    message:
+                        result?.error?.message ||
+                        "Unable to reload publication records.",
+                });
+            }
+
+        } catch (caught) {
+
+            setRefreshRequired(true);
+            reportFailure(caught, "read");
+
+        } finally {
+
+            operationLock.current = false;
+
+            if (mountedRef.current) {
+                setSubmitting(false);
+            }
+        }
+    }
+
+
+    function handleRefresh() {
+
+        if (busy || operationLock.current) {
+            return;
+        }
+
+        if (dirty) {
+
+            setConfirmation({
+                type: "refresh",
+                title: "Reload publication records?",
+                message:
+                    "Refreshing will discard your unsaved changes.",
+                confirmLabel: "Discard and Refresh",
+            });
+
+            return;
+        }
+
+        return reloadRecords();
+    }
+
+
+    async function handleConfirmation() {
+
+        if (!confirmation || operationLock.current) {
+            return;
+        }
+
+        if (confirmation.type === "delete") {
+
+            await handleDelete(confirmation.record);
+
+        } else if (confirmation.type === "discard") {
+
+            closeEditor();
+            setConfirmation(null);
+
+        } else if (confirmation.type === "refresh") {
+
+            await reloadRecords();
+        }
+    }
+
+
+    // ========================================================
+    // WORKSPACE UI
+    // ========================================================
+
+    return (
+        <div className="space-y-6">
+
+            <PageHeader
+                title="Publications Management"
+                description="Manage publications, access settings and visibility."
+                actionLabel={editor ? undefined : "Add Publication"}
+                actionIcon={Plus}
+                onAction={editor ? undefined : () => openEditor()}
+                actionDisabled={controlsDisabled}
+            >
+                <button
+                    type="button"
+                    onClick={handleRefresh}
+                    disabled={busy}
+                    className={BUTTON_STYLE}
+                >
+                    <RefreshCw
+                        size={16}
+                        className={refreshing ? "animate-spin" : ""}
+                    />
+
+                    Refresh
+                </button>
+            </PageHeader>
+
+
+            <OperationFeedback
+                type="info"
+                title="Public portfolio integration"
+                message="Publication changes are stored in Supabase. The public portfolio will reflect these changes after dynamic data integration."
+            />
+
+
+            {feedback && (
+                <OperationFeedback
+                    type={feedback.type}
+                    title={feedback.title}
+                    message={feedback.message}
+                    onDismiss={() => setFeedback(null)}
+                />
+            )}
+
+
+            {error && (
+                <OperationFeedback
+                    type="error"
+                    title="Unable to load latest records"
+                    message={error.message}
+                />
+            )}
+
+
+            {refreshRequired && (
+                <OperationFeedback
+                    type="warning"
+                    title="Refresh required"
+                    message="Reload the latest publication records before attempting another modification."
+                />
+            )}
+
+
+            {accessBlocked ? (
+
+                <ErrorState
+                    title="Administrative access unavailable"
+                    message="Your current session could not be verified. Refresh to retry."
+                    onRetry={handleRefresh}
+                    retrying={busy}
+                />
+
+            ) : (
+
+                <>
+
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+                        <StatCard
+                            title="Total Publications"
+                            value={records.length}
+                            icon={BookOpen}
+                            color="cyan"
+                            description="All publication records"
+                        />
+
+                        <StatCard
+                            title="Published"
+                            value={publishedCount}
+                            icon={Globe}
+                            color="emerald"
+                            description="Published publications"
+                        />
+
+                        <StatCard
+                            title="Drafts"
+                            value={draftCount}
+                            icon={FileText}
+                            color="amber"
+                            description="Unpublished publications"
+                        />
+
+                        <StatCard title="Free Publications" value={records.filter((record) => record.is_free).length} icon={BookOpen} color="cyan" description="Marked as free" />
+                    </div>
+
+                    {editor ? (
+
+                        <PublicationForm
+                            values={values}
+                            fieldErrors={fieldErrors}
+                            onChange={handleChange}
+                            onSubmit={handleSubmit}
+                            onCancel={handleCancel}
+                            submitting={submitting}
+                            disabled={controlsDisabled}
+                            mode={editor.mode}
+                            dirty={
+                                editor.mode === "create" || dirty
+                            }
+                        />
+
+                    ) : (
+
+                        <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#0D1424] p-4 sm:p-6">
+
+                            <div className="flex flex-col gap-4 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between">
+
+                                <SearchBar
+                                    value={search}
+                                    onChange={setSearch}
+                                    placeholder="Search publications..."
+                                    label="Search publications"
+                                    disabled={busy}
+                                />
+
+                                <select
+                                    aria-label="Filter publication publication status"
+                                    value={publicationFilter}
+                                    onChange={(event) =>
+                                        setPublicationFilter(
+                                            event.target.value
+                                        )
+                                    }
+                                    disabled={busy}
+                                    className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500"
+                                >
+                                    <option value="all">
+                                        All Statuses
+                                    </option>
+
+                                    <option value="published">
+                                        Published
+                                    </option>
+
+                                    <option value="draft">
+                                        Drafts
+                                    </option>
+                                </select>
+
+                                <select aria-label="Filter publication access" value={accessFilter} onChange={(event) => setAccessFilter(event.target.value)} disabled={busy} className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200">
+                                    <option value="all">All Access Types</option><option value="free">Free</option><option value="not-free">Not Free</option>
+                                </select>
+                                <select aria-label="Filter download permission" value={downloadFilter} onChange={(event) => setDownloadFilter(event.target.value)} disabled={busy} className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200">
+                                    <option value="all">All Download Settings</option><option value="allowed">Download Allowed</option><option value="disabled">Download Disabled</option>
+                                </select>
+                            </div>
+
+                            <p className="text-sm text-slate-400">
+                                Showing {filteredRecords.length} of {records.length} publications
+                            </p>
+
+
+                            <DataTable
+                                columns={COLUMNS}
+                                rows={filteredRecords}
+                                getRowId={(record) => record.id}
+                                getRowLabel={(record) => record.title}
+                                onEdit={openEditor}
+                                onDelete={requestDelete}
+                                disabled={controlsDisabled}
+                                caption="Publication records"
+                                emptyTitle="No publications found"
+                                emptyDescription="Add a publication or adjust your search filters."
+                            />
+
+                        </section>
+                    )}
+
+                </>
+            )}
+
+
+            {confirmation && (
+
+                <ConfirmDialog
+                    open
+                    title={confirmation.title}
+                    message={confirmation.message}
+                    confirmLabel={confirmation.confirmLabel}
+                    cancelLabel="Cancel"
+                    onConfirm={handleConfirmation}
+                    onCancel={() => {
+                        if (!busy) {
+                            setConfirmation(null);
+                        }
+                    }}
+                    submitting={submitting}
+                    variant={
+                        confirmation.type === "delete"
+                            ? "danger"
+                            : "warning"
+                    }
+                />
+            )}
+
+        </div>
+    );
+}
+
+
+// ============================================================
+// PAGE ENTRY POINT
+// ============================================================
+export default function PublicationsManagement() {
+    const resource = useCMSResource(getPublications, { resourceKey: "admin-publications" });
+    if (!resource.enabled) return null;
+    if (resource.loading) return <LoadingState message="Loading publications..." />;
+    if (!resource.data || AUTH_ERRORS.includes(resource.error?.code)) {
+        return <ErrorState title="Unable to load publications" message={resource.error?.message || "Publication records are currently unavailable."} onRetry={resource.refresh} retrying={resource.refreshing} />;
+    }
+    return <PublicationsWorkspace resource={resource} />;
+}

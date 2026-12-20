@@ -84,7 +84,7 @@ const modules = [
         name: "Publications",
         route: "publications",
         icon: BookOpen,
-        enabled: false,
+        enabled: true,
         quickAction: {
             title: "Manage Publications",
             description: "Manage books and publications",

@@ -1,4 +1,3 @@
-
 import {
     validatePublication,
     validateBoolean,
@@ -88,12 +87,41 @@ export const createPublication =
     publicationResource.create;
 
 
-export const updatePublication =
-    publicationResource.update;
+// ============================================================
+// CONCURRENCY-PROTECTED MUTATIONS
+// ============================================================
+
+export function updatePublication(
+    id,
+    data,
+    options = {}
+) {
+
+    return publicationResource.update(
+        id,
+        data,
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
+        }
+    );
+}
 
 
-export const deletePublication = (id) =>
-    publicationResource.remove(id);
+export function deletePublication(
+    id,
+    options = {}
+) {
+
+    return publicationResource.remove(
+        id,
+        undefined,
+        {
+            expectedUpdatedAt:
+                options.expectedUpdatedAt ?? null,
+        }
+    );
+}
 
 
 // ============================================================
@@ -102,23 +130,33 @@ export const deletePublication = (id) =>
 
 export function setPublicationPublished(
     id,
-    isPublished
+    isPublished,
+    options = {}
 ) {
 
-    return updatePublication(id, {
-        is_published: isPublished,
-    });
+    return updatePublication(
+        id,
+        {
+            is_published: isPublished,
+        },
+        options
+    );
 }
 
 
 export function setPublicationDownload(
     id,
-    allowDownload
+    allowDownload,
+    options = {}
 ) {
 
-    return updatePublication(id, {
-        allow_download: allowDownload,
-    });
+    return updatePublication(
+        id,
+        {
+            allow_download: allowDownload,
+        },
+        options
+    );
 }
 
 

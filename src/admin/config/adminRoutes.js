@@ -15,6 +15,7 @@ const pageLoaders = Object.freeze({
     education: () => import("../pages/cms/EducationManagement.jsx"),
     certifications: () => import("../pages/cms/CertificationsManagement.jsx"),
     projects: () => import("../pages/cms/ProjectsManagement.jsx"),
+    publications: () => import("../pages/cms/PublicationsManagement.jsx"),
 });
 
 
