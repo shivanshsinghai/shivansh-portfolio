@@ -2,6 +2,7 @@
 import {
     useState,
     useEffect,
+    useLayoutEffect,
     useCallback,
     useRef,
 } from "react";
@@ -71,25 +72,25 @@ export function useCMSResource(
     const hasLoadedRef = useRef(false);
 
 
-// ============================================================
-// SYNCHRONIZE CURRENT VALUES
-// ============================================================
+    // ========================================================
+    // SYNCHRONIZE CURRENT VALUES
+    // ========================================================
 
-    useEffect(() => {
+    useLayoutEffect(() => {
 
         fetcherRef.current = fetcher;
 
     }, [fetcher]);
 
 
-    useEffect(() => {
+    useLayoutEffect(() => {
 
         initialDataRef.current = initialData;
 
     }, [initialData]);
 
 
-    useEffect(() => {
+    useLayoutEffect(() => {
 
         accessRef.current = {
             allowed,
@@ -100,9 +101,9 @@ export function useCMSResource(
     }, [allowed, userId, resourceKey]);
 
 
-// ============================================================
-// REQUEST INVALIDATION
-// ============================================================
+    // ========================================================
+    // REQUEST INVALIDATION
+    // ========================================================
 
     const invalidateRequest = useCallback(() => {
 
@@ -115,9 +116,9 @@ export function useCMSResource(
     }, []);
 
 
-// ============================================================
-// RESET PRIVATE RESOURCE STATE
-// ============================================================
+    // ========================================================
+    // RESET PRIVATE RESOURCE STATE
+    // ========================================================
 
     const clear = useCallback(() => {
 
@@ -129,22 +130,30 @@ export function useCMSResource(
             return;
         }
 
+        const access = accessRef.current;
+
         setState({
             data: initialDataRef.current,
             loading: false,
             refreshing: false,
             error: null,
             fetchedAt: null,
-            owner: null,
-            resourceKey: null,
+
+            owner: access.allowed
+                ? access.userId
+                : null,
+
+            resourceKey: access.allowed
+                ? access.resourceKey
+                : null,
         });
 
     }, [invalidateRequest]);
 
 
-// ============================================================
-// FETCH RESOURCE
-// ============================================================
+    // ========================================================
+    // FETCH RESOURCE
+    // ========================================================
 
     const refresh = useCallback(async () => {
 
@@ -187,20 +196,39 @@ export function useCMSResource(
             );
         };
 
-        setState((previous) => ({
+        const hasLoaded = hasLoadedRef.current;
 
-            ...previous,
+        setState((previous) => {
 
-            loading: !hasLoadedRef.current,
+            const sameResource =
 
-            refreshing: hasLoadedRef.current,
+                previous.owner === access.userId &&
 
-            error: null,
+                previous.resourceKey ===
+                    access.resourceKey;
 
-            owner: access.userId,
+            return {
+                ...previous,
 
-            resourceKey: access.resourceKey,
-        }));
+                data: sameResource
+                    ? previous.data
+                    : initialDataRef.current,
+
+                fetchedAt: sameResource
+                    ? previous.fetchedAt
+                    : null,
+
+                loading: !sameResource || !hasLoaded,
+
+                refreshing: sameResource && hasLoaded,
+
+                error: null,
+
+                owner: access.userId,
+
+                resourceKey: access.resourceKey,
+            };
+        });
 
         try {
 
@@ -307,11 +335,11 @@ export function useCMSResource(
     }, [invalidateRequest]);
 
 
-// ============================================================
-// COMPONENT LIFECYCLE
-// ============================================================
+    // ========================================================
+    // COMPONENT LIFECYCLE
+    // ========================================================
 
-    useEffect(() => {
+    useLayoutEffect(() => {
 
         mountedRef.current = true;
 
@@ -325,9 +353,9 @@ export function useCMSResource(
     }, [invalidateRequest]);
 
 
-// ============================================================
-// AUTHENTICATION AND RESOURCE CHANGES
-// ============================================================
+    // ========================================================
+    // AUTHENTICATION AND RESOURCE CHANGES
+    // ========================================================
 
     useEffect(() => {
 
@@ -349,9 +377,9 @@ export function useCMSResource(
     ]);
 
 
-// ============================================================
-// SAFE RETURN VALUE
-// ============================================================
+    // ========================================================
+    // SAFE RETURN VALUE
+    // ========================================================
 
     const canExposeData = Boolean(
 
