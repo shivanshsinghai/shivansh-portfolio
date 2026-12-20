@@ -27,3 +27,5 @@ dist-ssr
 /mfa_route_audit.txt
 /mfa_source_audit.txt
 /password_recovery_audit.txt
+# Automated test coverage
+/coverage/
