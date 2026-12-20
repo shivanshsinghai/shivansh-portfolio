@@ -240,10 +240,6 @@ const PAGE_SIZE = 500;
 
 function resolveExpectedVersion(current, expectedUpdatedAt, operation) {
 
-    if (expectedUpdatedAt === undefined) {
-        return current.updated_at;
-    }
-
     if (
         typeof expectedUpdatedAt !== "string" ||
         !Number.isFinite(Date.parse(expectedUpdatedAt)) ||
