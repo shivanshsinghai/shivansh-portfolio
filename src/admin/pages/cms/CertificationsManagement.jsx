@@ -21,6 +21,7 @@ import {
 
 import {
     validateCertification,
+    getSafeUrl,
 } from "../../../utils/cmsValidation";
 
 import {
@@ -133,29 +134,7 @@ function requiresRefresh(details) {
 }
 
 
-function getSafeCredentialUrl(value) {
 
-    if (!value || typeof value !== "string") {
-        return null;
-    }
-
-    try {
-        const url = new URL(value);
-
-        if (
-            !["http:", "https:"].includes(url.protocol) ||
-            url.username ||
-            url.password
-        ) {
-            return null;
-        }
-
-        return url.href;
-
-    } catch {
-        return null;
-    }
-}
 
 
 // ============================================================
@@ -216,7 +195,7 @@ const COLUMNS = [
         label: "Credential",
         render: (record) => {
 
-            const url = getSafeCredentialUrl(
+            const url = getSafeUrl(
                 record.credential_url
             );
 

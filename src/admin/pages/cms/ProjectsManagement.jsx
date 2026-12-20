@@ -21,6 +21,7 @@ import {
 
 import {
     validateProject,
+    getSafeUrl,
 } from "../../../utils/cmsValidation";
 
 import {
@@ -119,29 +120,7 @@ function requiresRefresh(details) {
 }
 
 
-function getSafeProjectUrl(value) {
 
-    if (!value || typeof value !== "string") {
-        return null;
-    }
-
-    try {
-        const url = new URL(value);
-
-        if (
-            !["http:", "https:"].includes(url.protocol) ||
-            url.username ||
-            url.password
-        ) {
-            return null;
-        }
-
-        return url.href;
-
-    } catch {
-        return null;
-    }
-}
 
 
 // ============================================================
@@ -163,7 +142,7 @@ const COLUMNS = [
 ];
 
 function renderProjectLink(value, label) {
-    const url = getSafeProjectUrl(value);
+    const url = getSafeUrl(value);
     return url ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-400">{label}<ExternalLink size={14} /></a> : "-";
 }
 

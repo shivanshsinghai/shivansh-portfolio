@@ -568,50 +568,61 @@ export const updateCategory = (id, data, options = {}) =>
     });
 
 
+
 export async function deleteCategory(id, options = {}) {
 
-    return categoryResource.remove(
-        id,
-        async (category) => {
+    try {
 
-            const response = await supabase
-                .from("skills")
-                .select("id", {
-                    count: "exact",
-                    head: true,
-                })
-                .eq("category_id", category.id);
+        return await categoryResource.remove(
+            id,
+            async (category) => {
 
-            const { count } = unwrapCMSResponse(
-                response,
-                { operation: "read" }
-            );
+                const response = await supabase
+                    .from("skills")
+                    .select("id", {
+                        count: "exact",
+                        head: true,
+                    })
+                    .eq("category_id", category.id);
 
-            if (!Number.isSafeInteger(count) || count < 0) {
-                throw new CMSError(
-                    CMS_ERROR_CODES.UNEXPECTED_ERROR,
-                    { operation: "delete" }
-                );
-            }
-
-            if (count > 0) {
-                const error = new CMSError(
-                    CMS_ERROR_CODES.FOREIGN_KEY_VIOLATION,
-                    { operation: "delete" }
+                const { count } = unwrapCMSResponse(
+                    response,
+                    { operation: "read" }
                 );
 
-                error.message =
-                    "This category contains skills. " +
-                    "Remove or reassign its skills first.";
+                if (!Number.isSafeInteger(count) || count < 0) {
+                    throw new CMSError(
+                        CMS_ERROR_CODES.UNEXPECTED_ERROR,
+                        { operation: "delete" }
+                    );
+                }
 
-                throw error;
+                if (count > 0) {
+                    throw new CMSError(
+                        CMS_ERROR_CODES.FOREIGN_KEY_VIOLATION,
+                        { operation: "delete" }
+                    );
+                }
+            },
+            {
+                expectedUpdatedAt:
+                    options.expectedUpdatedAt ?? null,
             }
-        },
-        {
-            expectedUpdatedAt:
-                options.expectedUpdatedAt ?? null,
+        );
+
+    } catch (error) {
+
+        if (
+            error instanceof CMSError &&
+            error.code === CMS_ERROR_CODES.FOREIGN_KEY_VIOLATION
+        ) {
+            error.message =
+                "This category contains skills. " +
+                "Remove or reassign its skills first.";
         }
-    );
+
+        throw error;
+    }
 }
 
 

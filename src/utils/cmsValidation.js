@@ -1209,3 +1209,16 @@ export function validatePublication(data, options = {}) {
         options
     );
 }
+
+
+export function getSafeUrl(value, { allowLocal = false } = {}) {
+
+    try {
+
+        return validateUrl(value, { allowLocal });
+
+    } catch {
+
+        return null;
+    }
+}

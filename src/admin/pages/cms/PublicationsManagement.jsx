@@ -21,7 +21,7 @@ import {
 
 import {
     validatePublication,
-    validateUrl,
+    getSafeUrl,
 } from "../../../utils/cmsValidation";
 
 import {
@@ -140,13 +140,7 @@ function requiresRefresh(details) {
 }
 
 
-function getSafePublicationUrl(value) {
-    try {
-        return validateUrl(value, { allowLocal: true });
-    } catch {
-        return null;
-    }
-}
+
 
 
 // ============================================================
@@ -168,7 +162,7 @@ const COLUMNS = [
 ];
 
 function renderPublicationLink(value, label) {
-    const url = getSafePublicationUrl(value);
+    const url = getSafeUrl(value, { allowLocal: true });
     return url ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-400">{label}<ExternalLink size={14} /></a> : "-";
 }
 
