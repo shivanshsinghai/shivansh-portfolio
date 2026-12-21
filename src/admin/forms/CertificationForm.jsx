@@ -193,7 +193,7 @@ export default function CertificationForm({
                     <OperationFeedback
                         type="info"
                         title="Publication information"
-                        message="Published certifications will become visible on the public portfolio after dynamic public data integration is completed."
+                        message="Published certifications appear on the public portfolio after refreshing the page."
                     />
 
                 </div>

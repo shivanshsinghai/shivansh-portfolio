@@ -450,7 +450,7 @@ function ProfileEditor({
             <OperationFeedback
                 type="info"
                 title="CMS profile"
-                message="Changes are saved to Supabase. The public portfolio still uses static data until dynamic integration is completed."
+                message="Profile changes are saved to Supabase and reflected on the public portfolio after refreshing the page when the profile is published."
             />
 
             {feedback && (

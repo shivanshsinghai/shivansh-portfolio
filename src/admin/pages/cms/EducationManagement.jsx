@@ -830,7 +830,7 @@ function EducationWorkspace({ resource }) {
             <OperationFeedback
                 type="info"
                 title="Portfolio CMS"
-                message="Changes are saved to Supabase. The public portfolio will use these records after dynamic integration is implemented."
+                message="Changes are saved to Supabase. Published records appear on the public portfolio after refreshing the page."
             />
 
             {feedback && (

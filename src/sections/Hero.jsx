@@ -1,32 +1,81 @@
 
 import { useState, useEffect } from "react";
-import { personalInfo } from "../data/portfolio";
+import usePublicProfile from "../hooks/usePublicProfile";
+import usePublicPortfolio from "../hooks/usePublicPortfolio";
+import PublicSectionState from "../components/PublicSectionState";
 
 function Hero() {
+  const {
+    personalInfo,
+    loading,
+    error,
+    refresh,
+  } = usePublicProfile();
+
+  const { data } = usePublicPortfolio();
 
   const [roleIndex, setRoleIndex] = useState(0);
 
-  // Change professional role every 3 seconds
+  const roleCount = personalInfo?.roles.length ?? 0;
 
   useEffect(() => {
+    if (roleCount <= 1) return;
+
     const interval = setInterval(() => {
       setRoleIndex(
-        (previous) =>
-          (previous + 1) % personalInfo.roles.length
+        (previous) => (previous + 1) % roleCount
       );
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [roleCount]);
+
+  if (loading || error || !personalInfo) {
+    return (
+      <PublicSectionState
+        id="home"
+        title="Welcome"
+        loading={loading}
+        error={error}
+        onRetry={refresh}
+        emptyMessage="No published profile is available."
+      />
+    );
+  }
+
+  const nameParts = personalInfo.name.trim().split(/\s+/);
+
+  const firstName = nameParts[0];
+  const remainingName = nameParts.slice(1).join(" ");
+
+  const currentRole =
+    roleCount > 0
+      ? personalInfo.roles[roleIndex % roleCount]
+      : personalInfo.title;
+
+  const currentStack = [
+    ...new Set(
+      (data.skills ?? [])
+        .filter((category) => !category.is_learning)
+        .flatMap((category) =>
+          (Array.isArray(category.skills) ? category.skills : []).map((skill) => skill.name)
+        )
+    ),
+  ].slice(0, 5);
+
+  const emailHref =
+    /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(
+      personalInfo.email
+    )
+      ? `mailto:${personalInfo.email}`
+      : null;
 
   return (
-
     <section
       id="home"
       className="relative min-h-screen flex items-center
       overflow-hidden pt-28 pb-16"
     >
-
       {/* Background Grid */}
 
       <div
@@ -51,13 +100,9 @@ function Hero() {
         blur-[120px] pointer-events-none"
       />
 
-
-      {/* Main Container */}
-
       <div className="relative z-10 max-w-7xl
         w-full mx-auto px-6 lg:px-8 grid
         lg:grid-cols-2 gap-16 items-center">
-
 
         {/* LEFT SIDE */}
 
@@ -65,53 +110,52 @@ function Hero() {
 
           {/* Availability Badge */}
 
-          <div className="inline-flex items-center
-            gap-2 px-4 py-2 rounded-full
-            border border-emerald-500/30
-            bg-emerald-500/10 text-emerald-400
-            text-sm font-mono mb-8">
+          {personalInfo.availability && (
+            <div className="inline-flex items-center
+              gap-2 px-4 py-2 rounded-full
+              border border-emerald-500/30
+              bg-emerald-500/10 text-emerald-400
+              text-sm font-mono mb-8">
 
-            <span className="w-2 h-2 rounded-full
-              bg-emerald-400 motion-safe:animate-pulse"
-            />
+              <span className="w-2 h-2 rounded-full
+                bg-emerald-400 motion-safe:animate-pulse"
+              />
 
-            {personalInfo.availability}
-
-          </div>
-
+              {personalInfo.availability}
+            </div>
+          )}
 
           {/* Introduction */}
 
           <p className="text-slate-400 font-mono
             text-lg mb-4">
-
             Hello, World! I'm
-
           </p>
 
-
-          {/* Name */}
+          {/* Dynamic Name */}
 
           <h1 className="text-5xl sm:text-6xl
             xl:text-8xl font-bold tracking-tight
             leading-tight">
 
             <span className="text-white">
-              Shivansh
+              {firstName}
             </span>
 
-            <br />
+            {remainingName && (
+              <>
+                <br />
 
-            <span className="bg-gradient-to-r
-              from-cyan-400 to-violet-500
-              bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r
+                  from-cyan-400 to-violet-500
+                  bg-clip-text text-transparent">
 
-              Singh.
+                  {remainingName}.
 
-            </span>
-
+                </span>
+              </>
+            )}
           </h1>
-
 
           {/* Animated Professional Roles */}
 
@@ -119,7 +163,7 @@ function Hero() {
             text-xl sm:text-2xl
             text-cyan-400 font-mono">
 
-            {personalInfo.roles[roleIndex]}
+            {currentRole}
 
             <span
               aria-hidden="true"
@@ -127,9 +171,7 @@ function Hero() {
             >
               _
             </span>
-
           </div>
-
 
           {/* Tagline */}
 
@@ -139,7 +181,6 @@ function Hero() {
             {personalInfo.tagline}
 
           </p>
-
 
           {/* Action Buttons */}
 
@@ -153,84 +194,80 @@ function Hero() {
               hover:shadow-[0_0_25px_#00e5ff50]
               transition-all duration-300"
             >
-
               View Projects →
-
             </a>
 
-            <a
-              href={personalInfo.resume}
-              download="Shivansh_Singh_Resume.pdf"
-              className="px-7 py-3.5 rounded-lg
-              border border-cyan-400/50
-              text-cyan-400 font-semibold
-              hover:bg-cyan-400/10
-              transition-all duration-300"
-            >
-
-              Download CV ↓
-
-            </a>
+            {personalInfo.resume && (
+              <a
+                href={personalInfo.resume}
+                download={`${personalInfo.name.replace(/\s+/g, "_")}_Resume.pdf`}
+                className="px-7 py-3.5 rounded-lg
+                border border-cyan-400/50
+                text-cyan-400 font-semibold
+                hover:bg-cyan-400/10
+                transition-all duration-300"
+              >
+                Download CV ↓
+              </a>
+            )}
 
           </div>
-
 
           {/* Social Links */}
 
           <div className="flex flex-wrap gap-6
             mt-10 text-sm font-mono">
 
-            <a
-              href={personalInfo.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-400
-              hover:text-cyan-400 transition-colors"
-            >
-              GitHub ↗
-            </a>
+            {personalInfo.github && (
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400
+                hover:text-cyan-400 transition-colors"
+              >
+                GitHub ↗
+              </a>
+            )}
 
-            <a
-              href={personalInfo.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-400
-              hover:text-cyan-400 transition-colors"
-            >
-              LinkedIn ↗
-            </a>
+            {personalInfo.linkedin && (
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400
+                hover:text-cyan-400 transition-colors"
+              >
+                LinkedIn ↗
+              </a>
+            )}
 
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className="text-slate-400
-              hover:text-cyan-400 transition-colors"
-            >
-              Email ↗
-            </a>
+            {emailHref && (
+              <a
+                href={emailHref}
+                className="text-slate-400
+                hover:text-cyan-400 transition-colors"
+              >
+                Email ↗
+              </a>
+            )}
 
           </div>
-
         </div>
-
 
         {/* RIGHT SIDE */}
 
         <div className="flex flex-col
           items-center justify-center gap-10">
 
-
           {/* Professional Photograph */}
 
           <div className="relative">
-
-            {/* Outer Decorative Ring */}
 
             <div className="absolute -inset-5
               rounded-full border border-dashed
               border-cyan-400/30"
             />
-
-            {/* Glowing Background */}
 
             <div className="absolute -inset-2
               rounded-full bg-gradient-to-r
@@ -238,20 +275,30 @@ function Hero() {
               blur-xl opacity-30"
             />
 
-            {/* Profile Image */}
+            {personalInfo.profileImage ? (
+              <img
+                src={personalInfo.profileImage}
+                alt={personalInfo.name}
+                className="relative w-56 h-56
+                sm:w-72 sm:h-72 lg:w-80 lg:h-80
+                rounded-full object-cover
+                border-2 border-cyan-400
+                shadow-[0_0_35px_#00e5ff30]"
+              />
+            ) : (
+              <div className="relative w-56 h-56
+                sm:w-72 sm:h-72 lg:w-80 lg:h-80
+                rounded-full border-2 border-cyan-400
+                bg-slate-900 flex items-center
+                justify-center text-6xl
+                font-bold text-cyan-400">
 
-            <img
-              src={personalInfo.profileImage}
-              alt="Shivansh Singh"
-              className="relative w-56 h-56
-              sm:w-72 sm:h-72 lg:w-80 lg:h-80
-              rounded-full object-cover
-              border-2 border-cyan-400
-              shadow-[0_0_35px_#00e5ff30]"
-            />
+                {personalInfo.shortName}
+
+              </div>
+            )}
 
           </div>
-
 
           {/* Developer Terminal */}
 
@@ -259,7 +306,6 @@ function Hero() {
             bg-[#0D1424]/90 border
             border-slate-700 rounded-xl
             overflow-hidden shadow-2xl">
-
 
             {/* Terminal Header */}
 
@@ -282,12 +328,11 @@ function Hero() {
               <span className="ml-3
                 text-xs text-slate-400 font-mono">
 
-                shivansh@portfolio:~
+                {firstName.toLowerCase()}@portfolio:~
 
               </span>
 
             </div>
-
 
             {/* Terminal Content */}
 
@@ -307,7 +352,9 @@ function Hero() {
               </p>
 
               <p className="text-cyan-400">
-                Python | SQL | NumPy | Pandas | Power BI
+                {currentStack.length > 0
+                  ? currentStack.join(" | ")
+                  : "Not available"}
               </p>
 
               <p className="text-emerald-400">
@@ -315,7 +362,7 @@ function Hero() {
               </p>
 
               <p className="text-slate-300">
-                Build intelligent, data-driven solutions.
+                {personalInfo.tagline}
               </p>
 
               <p className="text-emerald-400">
@@ -323,15 +370,10 @@ function Hero() {
               </p>
 
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </section>
-
   );
 }
 

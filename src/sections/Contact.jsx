@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import {
   Mail,
   Code2,
@@ -9,33 +8,11 @@ import {
   Send,
   Copy,
   Check,
+  MapPin,
 } from "lucide-react";
 
-const EMAIL = "aiml.sk.singh@gmail.com";
-
-const contactLinks = [
-  {
-    name: "Email",
-    value: EMAIL,
-    description: "Get in touch directly",
-    icon: Mail,
-    url: `mailto:${EMAIL}`,
-  },
-  {
-    name: "LinkedIn",
-    value: "Shivansh Singh",
-    description: "Connect professionally",
-    icon: BriefcaseBusiness,
-    url: "https://www.linkedin.com/in/shivanshsingh-ai",
-  },
-  {
-    name: "GitHub",
-    value: "shivanshsinghai",
-    description: "Explore my repositories",
-    icon: Code2,
-    url: "https://github.com/shivanshsinghai",
-  },
-];
+import usePublicProfile from "../hooks/usePublicProfile";
+import PublicSectionState from "../components/PublicSectionState";
 
 const initialForm = {
   name: "",
@@ -44,10 +21,58 @@ const initialForm = {
   message: "",
 };
 
+const inputClass =
+  "w-full px-4 py-3 rounded-lg bg-[#080E1B] " +
+  "border border-slate-800 text-white " +
+  "placeholder:text-slate-600 outline-none " +
+  "focus:border-cyan-400/60 transition-colors";
+
 export default function Contact() {
+  const {
+    personalInfo,
+    loading,
+    error,
+    refresh,
+  } = usePublicProfile();
+
   const [form, setForm] = useState(initialForm);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
+
+  const email = personalInfo?.email?.trim() || "";
+
+  const validEmail =
+    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
+      email
+    );
+
+  const contactLinks = [
+    {
+      name: "Email",
+      value: email,
+      description: "Get in touch directly",
+      icon: Mail,
+      url: validEmail ? `mailto:${email}` : null,
+      external: false,
+    },
+    {
+      name: "LinkedIn",
+      value: personalInfo?.name || "LinkedIn",
+      description: "Connect professionally",
+      icon: BriefcaseBusiness,
+      url: personalInfo?.linkedin,
+      external: true,
+    },
+    {
+      name: "GitHub",
+      value:
+        personalInfo?.githubUsername || "GitHub",
+      description: "Explore my repositories",
+      icon: Code2,
+      url: personalInfo?.github,
+      external: true,
+    },
+  ].filter((link) => Boolean(link.url));
 
   // HANDLE FORM INPUT
 
@@ -65,17 +90,18 @@ export default function Contact() {
   // COPY EMAIL ADDRESS
 
   async function copyEmail() {
+    if (!validEmail) return;
+
     try {
-      await navigator.clipboard.writeText(EMAIL);
+      await navigator.clipboard.writeText(email);
 
       setCopied(true);
-      setStatus("");
-
-      setTimeout(() => {
-        setCopied(false);
-      }, 2500);
+      setStatus("Email address copied.");
     } catch {
-      setStatus("Unable to copy. Please copy the email manually.");
+      setCopied(false);
+      setStatus(
+        "Unable to copy. Please copy the email manually."
+      );
     }
   }
 
@@ -84,78 +110,88 @@ export default function Contact() {
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (
-      !form.name.trim() ||
-      !form.email.trim() ||
-      !form.subject.trim() ||
-      !form.message.trim()
-    ) {
-      setStatus("Please complete all required fields.");
+    if (!validEmail) {
+      setStatus(
+        "Email contact is currently unavailable."
+      );
       return;
     }
 
-    const subject = encodeURIComponent(form.subject);
+    const name = form.name.trim();
+    const senderEmail = form.email.trim();
+    const subject = form.subject.trim();
+    const message = form.message.trim();
 
-    const body = encodeURIComponent(
-      `Hello Shivansh,\n\n` +
-      `${form.message}\n\n` +
-      `Regards,\n${form.name}\n` +
-      `Email: ${form.email}`
-    );
+    if (!name || !senderEmail || !subject || !message) {
+      setStatus("Please complete all fields.");
+      return;
+    }
 
-    window.location.href =
-      `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    const body = [
+      `Name: ${name}`,
+      `Email: ${senderEmail}`,
+      "",
+      message,
+    ].join("\n");
+
+    const mailtoUrl =
+      `mailto:${email}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailtoUrl;
 
     setStatus(
-      "Your email application should open with your message. Please send it from there."
+      "Please complete and send your message in your email application."
     );
   }
 
-  const inputStyles =
-    "w-full rounded-xl bg-[#080D18] " +
-    "border border-slate-700 px-4 py-3.5 " +
-    "text-white text-sm placeholder:text-slate-600 " +
-    "outline-none focus:border-cyan-400/70 " +
-    "focus:ring-2 focus:ring-cyan-400/10 " +
-    "transition-all duration-300";
+  // PROFILE LOADING AND ERROR STATES
+
+  if (loading || error || !personalInfo) {
+    return (
+      <PublicSectionState
+        id="contact"
+        title="Contact"
+        loading={loading}
+        error={error}
+        onRetry={refresh}
+        emptyMessage="Contact information is currently unavailable."
+      />
+    );
+  }
 
   return (
     <section
       id="contact"
-      className="relative py-24 scroll-mt-20
-      overflow-hidden border-t border-slate-800/50
-      bg-[#050810]"
+      className="relative py-24 px-6
+      scroll-mt-20 overflow-hidden
+      border-t border-slate-800/50"
     >
 
       {/* BACKGROUND GLOW */}
 
-      <div
-        className="absolute bottom-0 left-0
-        w-96 h-96 rounded-full bg-cyan-500/5
-        blur-[120px] pointer-events-none"
+      <div className="absolute top-1/4 left-0
+        w-96 h-96 bg-cyan-500/5
+        rounded-full blur-[120px]
+        pointer-events-none"
       />
 
-      <div
-        className="absolute top-0 right-0
-        w-96 h-96 rounded-full bg-violet-500/5
-        blur-[120px] pointer-events-none"
+      <div className="absolute bottom-0 right-0
+        w-96 h-96 bg-violet-500/5
+        rounded-full blur-[120px]
+        pointer-events-none"
       />
 
-      <div className="relative max-w-7xl
-        mx-auto px-6 lg:px-8">
+      <div className="relative max-w-7xl mx-auto">
 
         {/* SECTION HEADING */}
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
-        >
+        <div className="mb-14">
 
-          <p className="font-mono text-sm
-            tracking-widest text-cyan-400 mb-4">
+          <p className="text-cyan-400
+            font-mono text-sm
+            tracking-widest mb-4">
 
             07 / CONTACT
 
@@ -164,13 +200,13 @@ export default function Contact() {
           <h2 className="text-4xl md:text-5xl
             font-bold text-white">
 
-            Let's Build{" "}
+            Let's{" "}
 
             <span className="bg-gradient-to-r
               from-cyan-400 to-violet-500
               bg-clip-text text-transparent">
 
-              Something.
+              Connect.
 
             </span>
 
@@ -181,380 +217,384 @@ export default function Contact() {
             from-cyan-400 to-violet-500"
           />
 
-          <p className="text-slate-400 text-lg
-            max-w-2xl mt-6 leading-relaxed">
+          <p className="text-slate-400
+            text-lg leading-relaxed
+            max-w-2xl mt-6">
 
-            Open to opportunities in Data Science,
-            Data Analytics, Artificial Intelligence
-            and Machine Learning. Let's connect
-            and create something meaningful.
+            Have a project, an opportunity,
+            or an idea to discuss?
+            Feel free to get in touch.
 
           </p>
 
-        </motion.div>
+        </div>
 
+        <div className="grid lg:grid-cols-2
+          gap-10 lg:gap-14">
 
-        {/* CONTACT GRID */}
+          {/* CONTACT INFORMATION */}
 
-        <div className="grid grid-cols-1
-          lg:grid-cols-2 gap-10">
+          <div>
 
+            <h3 className="text-2xl
+              font-semibold text-white mb-6">
 
-          {/* LEFT SIDE */}
+              Get in Touch
 
-          <motion.div
-            initial={{ opacity: 0, x: -25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
+            </h3>
+
+            {/* LOCATION */}
+
+            {personalInfo.location && (
+              <div className="flex items-center
+                gap-3 text-slate-400 mb-5">
+
+                <MapPin
+                  size={19}
+                  className="text-cyan-400"
+                  aria-hidden="true"
+                />
+
+                {personalInfo.location}
+
+              </div>
+            )}
 
             {/* AVAILABILITY */}
 
-            <div className="flex items-center gap-3
-              p-5 rounded-xl bg-emerald-500/5
-              border border-emerald-500/20">
+            {personalInfo.availability && (
+              <div className="inline-flex
+                items-center gap-3 mb-8
+                px-4 py-3 rounded-lg
+                border border-cyan-400/20
+                bg-cyan-400/5">
 
-              <span className="relative flex h-3 w-3">
-
-                <span className="absolute inline-flex
-                  h-full w-full rounded-full
-                  bg-emerald-400 opacity-75 animate-ping"
+                <span className="w-2 h-2
+                  rounded-full bg-cyan-400"
                 />
 
-                <span className="relative inline-flex
-                  rounded-full h-3 w-3 bg-emerald-400"
-                />
+                <span className="text-cyan-400
+                  text-sm font-medium">
 
-              </span>
+                  {personalInfo.availability}
 
-              <div>
-
-                <p className="text-emerald-400
-                  font-medium text-sm">
-
-                  Open to Work
-
-                </p>
-
-                <p className="text-slate-400
-                  text-xs mt-1">
-
-                  Job opportunities, internships
-                  and collaborations
-
-                </p>
+                </span>
 
               </div>
-
-            </div>
-
+            )}
 
             {/* CONTACT CARDS */}
 
-            {contactLinks.map(
-              ({ name, value, description, icon: Icon, url }) => (
+            <div className="space-y-4">
 
-                <a
-                  key={name}
-                  href={url}
-                  target={name === "Email" ? undefined : "_blank"}
-                  rel={name === "Email" ? undefined : "noopener noreferrer"}
-                  className="group flex items-center
-                  gap-4 p-5 rounded-2xl bg-[#0D1424]
-                  border border-slate-800
-                  hover:border-cyan-400/40
-                  hover:-translate-y-1
-                  hover:shadow-[0_0_25px_#22d3ee10]
-                  transition-all duration-300"
-                >
+              {contactLinks.map((link) => {
+                const Icon = link.icon;
 
-                  <div className="w-14 h-14 shrink-0
-                    rounded-xl bg-cyan-400/10
-                    border border-cyan-400/10
-                    flex items-center justify-center">
+                return (
+                  <div
+                    key={link.name}
+                    className="group flex items-center
+                    gap-3 p-5 rounded-xl
+                    bg-[#0D1424]
+                    border border-slate-800
+                    hover:border-cyan-400/40
+                    transition-all duration-300"
+                  >
 
-                    <Icon
-                      size={24}
-                      className="text-cyan-400"
-                    />
+                    <a
+                      href={link.url}
+                      target={
+                        link.external
+                          ? "_blank"
+                          : undefined
+                      }
+                      rel={
+                        link.external
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className="flex flex-1 min-w-0
+                      items-center gap-4"
+                    >
+
+                      <div className="w-12 h-12
+                        shrink-0 rounded-xl
+                        bg-cyan-400/10
+                        text-cyan-400
+                        flex items-center
+                        justify-center">
+
+                        <Icon size={22} />
+
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+
+                        <h4 className="text-white
+                          font-semibold">
+
+                          {link.name}
+
+                        </h4>
+
+                        <p className="text-cyan-400
+                          text-sm mt-1 break-all">
+
+                          {link.value}
+
+                        </p>
+
+                        <p className="text-slate-500
+                          text-xs mt-1">
+
+                          {link.description}
+
+                        </p>
+
+                      </div>
+
+                      <ArrowUpRight
+                        size={18}
+                        className="text-slate-500
+                        shrink-0
+                        group-hover:text-cyan-400"
+                        aria-hidden="true"
+                      />
+
+                    </a>
+
+                    {link.name === "Email" && (
+                      <button
+                        type="button"
+                        onClick={copyEmail}
+                        aria-label="Copy email address"
+                        title="Copy email address"
+                        className="p-3 rounded-lg
+                        border border-slate-700
+                        text-slate-400
+                        hover:text-cyan-400
+                        hover:border-cyan-400/40
+                        transition-colors"
+                      >
+
+                        {copied
+                          ? <Check size={17} />
+                          : <Copy size={17} />}
+
+                      </button>
+                    )}
 
                   </div>
+                );
+              })}
 
-                  <div className="flex-1 min-w-0">
+              {contactLinks.length === 0 && (
+                <p className="text-slate-400
+                  p-6 rounded-xl
+                  border border-slate-800">
 
-                    <p className="text-slate-500
-                      text-xs font-mono mb-1">
+                  Contact links are currently
+                  unavailable.
 
-                      {name.toUpperCase()}
-
-                    </p>
-
-                    <h3 className="text-white
-                      font-semibold break-all
-                      group-hover:text-cyan-400
-                      transition-colors">
-
-                      {value}
-
-                    </h3>
-
-                    <p className="text-slate-400
-                      text-xs mt-1">
-
-                      {description}
-
-                    </p>
-
-                  </div>
-
-                  <ArrowUpRight
-                    size={20}
-                    className="shrink-0 text-slate-500
-                    group-hover:text-cyan-400
-                    group-hover:-translate-y-1
-                    group-hover:translate-x-1
-                    transition-all"
-                  />
-
-                </a>
-
-              )
-            )}
-
-
-            {/* COPY EMAIL BUTTON */}
-
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="inline-flex items-center
-              gap-2 px-5 py-3 rounded-lg
-              border border-slate-700
-              text-slate-300 text-sm
-              hover:border-cyan-400/50
-              hover:text-cyan-400
-              transition-all duration-300"
-            >
-
-              {copied ? (
-                <Check
-                  size={17}
-                  className="text-emerald-400"
-                />
-              ) : (
-                <Copy size={17} />
+                </p>
               )}
 
-              {copied ? "Email Copied!" : "Copy Email Address"}
+            </div>
 
-            </button>
+          </div>
 
-          </motion.div>
+          {/* CONTACT FORM */}
 
-
-          {/* RIGHT SIDE - CONTACT FORM */}
-
-          <motion.div
-            initial={{ opacity: 0, x: 25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="rounded-2xl bg-[#0D1424]
-            border border-slate-800 p-6 md:p-8"
-          >
+          <div className="p-6 md:p-8
+            rounded-2xl bg-[#0D1424]
+            border border-slate-800">
 
             <h3 className="text-2xl
-              font-bold text-white mb-2">
+              font-semibold text-white">
 
-              Send Me a Message
+              Send a Message
 
             </h3>
 
             <p className="text-slate-400
-              text-sm leading-relaxed mb-8">
+              text-sm mt-3 mb-8">
 
-              Have an opportunity, project idea
-              or something interesting to discuss?
-              I'd love to hear from you.
+              Compose a message using the form below.
 
             </p>
 
+            {validEmail ? (
 
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-5"
-            >
-
-              {/* NAME AND EMAIL */}
-
-              <div className="grid grid-cols-1
-                sm:grid-cols-2 gap-4">
-
-                <div>
-
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-slate-300
-                    text-sm font-medium mb-2"
-                  >
-
-                    Your Name
-
-                  </label>
-
-                  <input
-                    id="contact-name"
-                    type="text"
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    placeholder="John Doe"
-                    className={inputStyles}
-                    autoComplete="name"
-                    required
-                  />
-
-                </div>
-
-                <div>
-
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-slate-300
-                    text-sm font-medium mb-2"
-                  >
-
-                    Your Email
-
-                  </label>
-
-                  <input
-                    id="contact-email"
-                    type="email"
-                    name="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    placeholder="john@example.com"
-                    className={inputStyles}
-                    autoComplete="email"
-                    required
-                  />
-
-                </div>
-
-              </div>
-
-
-              {/* SUBJECT */}
-
-              <div>
-
-                <label
-                  htmlFor="contact-subject"
-                  className="block text-slate-300
-                  text-sm font-medium mb-2"
-                >
-
-                  Subject
-
-                </label>
-
-                <input
-                  id="contact-subject"
-                  type="text"
-                  name="subject"
-                  value={form.subject}
-                  onChange={handleChange}
-                  placeholder="Job opportunity / Collaboration"
-                  className={inputStyles}
-                  required
-                />
-
-              </div>
-
-
-              {/* MESSAGE */}
-
-              <div>
-
-                <label
-                  htmlFor="contact-message"
-                  className="block text-slate-300
-                  text-sm font-medium mb-2"
-                >
-
-                  Message
-
-                </label>
-
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Tell me about your opportunity..."
-                  rows={6}
-                  className={`${inputStyles} resize-y`}
-                  required
-                />
-
-              </div>
-
-
-              {/* SUBMIT BUTTON */}
-
-              <button
-                type="submit"
-                className="group w-full flex
-                items-center justify-center gap-3
-                px-6 py-4 rounded-xl
-                bg-cyan-400 text-[#050810]
-                font-semibold hover:bg-cyan-300
-                hover:shadow-[0_0_25px_#22d3ee40]
-                transition-all duration-300"
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-5"
               >
 
-                <Send
-                  size={18}
-                  className="group-hover:translate-x-1
-                  group-hover:-translate-y-1
-                  transition-transform"
-                />
+                <div className="grid
+                  sm:grid-cols-2 gap-5">
 
-                Send Message
+                  <div>
 
-              </button>
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-sm
+                      text-slate-300 mb-2"
+                    >
 
+                      Your Name
 
-              {/* FORM STATUS */}
+                    </label>
 
-              {status && (
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={handleChange}
+                      placeholder="John Doe"
+                      maxLength={100}
+                      required
+                      className={inputClass}
+                    />
 
-                <p
-                  role="status"
-                  className="text-cyan-400
-                  text-sm leading-relaxed"
+                  </div>
+
+                  <div>
+
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-sm
+                      text-slate-300 mb-2"
+                    >
+
+                      Your Email
+
+                    </label>
+
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={handleChange}
+                      placeholder="you@example.com"
+                      maxLength={254}
+                      required
+                      className={inputClass}
+                    />
+
+                  </div>
+
+                </div>
+
+                <div>
+
+                  <label
+                    htmlFor="contact-subject"
+                    className="block text-sm
+                    text-slate-300 mb-2"
+                  >
+
+                    Subject
+
+                  </label>
+
+                  <input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    value={form.subject}
+                    onChange={handleChange}
+                    placeholder="Project opportunity"
+                    maxLength={150}
+                    required
+                    className={inputClass}
+                  />
+
+                </div>
+
+                <div>
+
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-sm
+                    text-slate-300 mb-2"
+                  >
+
+                    Message
+
+                  </label>
+
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={6}
+                    value={form.message}
+                    onChange={handleChange}
+                    placeholder="Tell me about your idea..."
+                    maxLength={2000}
+                    required
+                    className={`${inputClass} resize-y`}
+                  />
+
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full flex
+                  items-center justify-center
+                  gap-3 px-6 py-4 rounded-lg
+                  bg-cyan-400 text-black
+                  font-semibold
+                  hover:bg-cyan-300
+                  transition-all duration-300"
                 >
 
-                  {status}
+                  Open Email App
+
+                  <Send size={18} />
+
+                </button>
+
+                <p className="text-slate-500
+                  text-xs text-center">
+
+                  Opens your default email application.
+                  Messages are not submitted directly
+                  through this website.
 
                 </p>
 
-              )}
+              </form>
 
-              <p className="text-slate-500
-                text-xs text-center">
+            ) : (
 
-                Opens your email application.
-                No information is stored on this website.
+              <div className="p-5 rounded-xl
+                border border-slate-800
+                text-slate-400 text-sm">
 
-              </p>
+                Email contact is currently unavailable.
+                Please use another contact method
+                if available.
 
-            </form>
+              </div>
 
-          </motion.div>
+            )}
+
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-cyan-400
+              text-sm mt-4"
+            >
+
+              {status}
+
+            </p>
+
+          </div>
 
         </div>
 

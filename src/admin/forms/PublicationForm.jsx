@@ -234,7 +234,7 @@ export default function PublicationForm({
         <OperationFeedback
           type="info"
           title="Public portfolio integration"
-          message="Changes are saved to Supabase. The public portfolio will reflect these changes after dynamic data integration is implemented."
+          message="Changes are saved to Supabase and reflected on the public portfolio after refreshing the page."
         />
 
         <FormActions

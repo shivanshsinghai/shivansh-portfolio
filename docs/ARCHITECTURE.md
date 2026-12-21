@@ -1,5 +1,50 @@
 # Digital Portfolio 2.0 — System Architecture
 
+> **Current checkpoint - Phase 6 (2026-12-21):**
+> Phase 5 is complete at commit 326a0d6.
+> Phase 6 implementation, testing and review corrections are complete.
+> Final documentation commit and push remain pending.
+> Earlier statements are historical wherever superseded by this checkpoint.
+> Production readiness has not yet been established.
+
+## Phase 6 - Dynamic public architecture
+
+Public data flow:
+
+    Supabase anonymous client
+        -> Public portfolio services
+        -> PublicPortfolioProvider
+        -> Public hooks
+        -> Portfolio sections
+
+GitHub data flow:
+
+    GitHub public API
+        -> GitHub service
+        -> Project normalization and merging
+        -> usePublicProjects
+        -> Projects section
+
+Architecture decisions:
+
+- Separate anonymous Supabase client for public reads.
+- Explicit published-record filtering.
+- Centralized context and resource-specific errors.
+- Request cancellation and stale-response protection.
+- Loading, empty, error and retry states.
+- Hidden GitHub repository IDs obtained through the database RPC.
+- Unmanaged GitHub repositories suppressed when visibility cannot be verified.
+- Published CMS projects take precedence over matching GitHub repositories.
+- Shared URL validation, including permitted local project images.
+- Public and administrative route bundles remain separated.
+- No static personal-data fallback that resurrects unpublished content.
+- GitHub database synchronization is reserved for Phase 7.
+
+---
+
+## Historical documentation
+
+
 > **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
 
 ## 0. Implemented Phase 5 architecture (supersedes planned CMS descriptions)

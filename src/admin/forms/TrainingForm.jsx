@@ -174,7 +174,7 @@ export default function TrainingForm({
                         value={values.is_published}
                         onChange={onChange}
                         error={fieldErrors.is_published}
-                        helpText="Controls future public portfolio visibility."
+                        helpText="Controls visibility on the public portfolio."
                         disabled={busy}
                     />
 

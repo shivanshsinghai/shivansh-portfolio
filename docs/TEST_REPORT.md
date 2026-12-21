@@ -1,5 +1,55 @@
 # Digital Portfolio 2.0 — Test Report
 
+> **Current checkpoint - Phase 6 (2026-12-21):**
+> Phase 5 is complete at commit 326a0d6.
+> Phase 6 implementation, testing and review corrections are complete.
+> Final documentation commit and push remain pending.
+> Earlier statements are historical wherever superseded by this checkpoint.
+> Production readiness has not yet been established.
+
+## Phase 6 - Final verification
+
+| Verification | Result |
+|---|---|
+| Automated tests | 209/209 passed |
+| Test files | 12/12 passed |
+| GitHub service tests | 33/33 passed |
+| ESLint | Exit code 0 |
+| Production build | Exit code 0 |
+| Build duration | 1.14 seconds |
+| Manual runtime checks | 12/12 developer-reported |
+| Manual CMS integration checks | 11/11 developer-reported |
+| Staged source diff validation | Exit code 0 |
+
+### Performance
+
+- Original main entry bundle: 749.91 kB.
+- Final main entry bundle: 278.86 kB.
+- Final public route bundle: 191.80 kB.
+- Main entry bundle reduction: 62.81%.
+- No chunk-size warning above 500 kB reported.
+
+### Pre-correction coverage
+
+- Statements: 49.60%.
+- Branches: 48.21%.
+- Functions: 48.26%.
+- Lines: 49.01%.
+- Public services statement coverage: 99.23%.
+
+Coverage applies to the configured scope and the earlier 207-test run.
+Coverage was not rerun after the final two regression tests.
+
+Manual checks preceded final review corrections.
+Automated results are based on developer terminal evidence.
+Mocked tests do not establish live RLS security.
+Production verification remains outstanding.
+
+---
+
+## Historical documentation
+
+
 > **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
 
 ## 0. Phase 5 final verification evidence (2026-12-20)

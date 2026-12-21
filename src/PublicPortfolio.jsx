@@ -1,4 +1,7 @@
+
 import { MotionConfig } from "motion/react";
+
+import PublicPortfolioProvider from "./context/PublicPortfolioProvider";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -18,28 +21,30 @@ import "./refinements.css";
 
 function PublicPortfolio() {
   return (
-    <MotionConfig reducedMotion="user">
+    <PublicPortfolioProvider>
+      <MotionConfig reducedMotion="user">
 
-      <ScrollProgress />
+        <ScrollProgress />
 
-      <Navbar />
+        <Navbar />
 
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Education />
-        <Certifications />
-        <Publications />
-        <Contact />
-      </main>
+        <main>
+          <Hero />
+          <About />
+          <Skills />
+          <Projects />
+          <Education />
+          <Certifications />
+          <Publications />
+          <Contact />
+        </main>
 
-      <Footer />
+        <Footer />
 
-      <BackToTop />
+        <BackToTop />
 
-    </MotionConfig>
+      </MotionConfig>
+    </PublicPortfolioProvider>
   );
 }
 

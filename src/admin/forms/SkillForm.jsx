@@ -128,7 +128,7 @@ export default function SkillForm({
                         value={values.is_published}
                         onChange={onChange}
                         error={fieldErrors.is_published}
-                        helpText="Controls future public portfolio visibility."
+                        helpText="Controls visibility on the public portfolio."
                         disabled={busy}
                     />
 
@@ -141,7 +141,7 @@ export default function SkillForm({
                             <OperationFeedback
                                 type="warning"
                                 title="Parent category is unpublished"
-                                message="This skill will remain hidden from the future public portfolio until its category is published."
+                                message="This skill remains hidden from the public portfolio until its category is published and the skill itself is published."
                             />
                         </div>
                     )}

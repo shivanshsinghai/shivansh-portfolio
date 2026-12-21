@@ -1,5 +1,53 @@
 # Digital Portfolio 2.0 — Changelog
 
+> **Current checkpoint - Phase 6 (2026-12-21):**
+> Phase 5 is complete at commit 326a0d6.
+> Phase 6 implementation, testing and review corrections are complete.
+> Final documentation commit and push remain pending.
+> Earlier statements are historical wherever superseded by this checkpoint.
+> Production readiness has not yet been established.
+
+## Phase 6 - Dynamic public portfolio
+
+Date: 2026-12-21
+
+### Added
+
+- Anonymous public Supabase client.
+- Public portfolio and GitHub services.
+- Public portfolio context, provider and hooks.
+- Reusable public section state component.
+- Dynamic CMS-driven portfolio sections.
+- GitHub repository filtering and CMS project merging.
+- 137 additional automated tests.
+
+### Changed
+
+- Replaced static personal content with published CMS data.
+- Updated administrative CMS guidance.
+- Integrated dynamic navigation, footer and contact details.
+- Expanded automated coverage configuration.
+
+### Fixed following independent review
+
+- Local project image URL normalization.
+- Defensive skill-array handling in Hero and About.
+- Missing certification issuer handling.
+- Empty navigation hash handling.
+- Education retry callback validation.
+- Added two project-image regression tests.
+
+### Verification
+
+- 209 automated tests passed.
+- ESLint and production build passed.
+- Documentation synchronization pending.
+
+---
+
+## Historical documentation
+
+
 > **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
 
 ## 0. 2026-12-20 — Phase 5 CMS implementation and closeout

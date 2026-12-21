@@ -1,52 +1,114 @@
 
-import { personalInfo } from "../data/portfolio";
+import usePublicProfile from "../hooks/usePublicProfile";
+import usePublicPortfolio from "../hooks/usePublicPortfolio";
+import PublicSectionState from "../components/PublicSectionState";
 
 function About() {
+  const {
+    personalInfo,
+    loading,
+    error,
+    refresh,
+  } = usePublicProfile();
+
+  const { data } = usePublicPortfolio();
+
+  if (loading || error || !personalInfo) {
+    return (
+      <PublicSectionState
+        id="about"
+        title="About Me"
+        loading={loading}
+        error={error}
+        onRetry={refresh}
+        emptyMessage="No published profile is available."
+      />
+    );
+  }
+
+  // Published education and training
+
+  const education = data.education ?? [];
+  const training = data.training ?? [];
+  const categories = data.skills ?? [];
+
+  const latestEducation = [...education].sort(
+    (a, b) => b.graduation_year - a.graduation_year
+  )[0];
+
+  const currentTraining = training.find(
+    (item) => item.is_ongoing
+  );
+
+  // Published technical skills
+
+  const technicalSkills = [
+    ...new Set(
+      categories
+        .filter((category) => !category.is_learning)
+        .flatMap((category) =>
+          (Array.isArray(category.skills) ? category.skills : []).map((skill) => skill.name)
+        )
+    ),
+  ];
+
+  // Dynamic highlight cards
 
   const highlights = [
     {
       icon: "🎓",
       title: "Education",
-      description: "Bachelor of Computer Applications",
+      description: latestEducation?.degree,
       color: "text-cyan-400",
     },
     {
       icon: "📊",
       title: "Current Focus",
-      description: "Data Science & Analytics",
+      description:
+        currentTraining?.title || personalInfo.title,
       color: "text-violet-400",
     },
     {
       icon: "🧠",
-      title: "Career Goal",
-      description: "AI/ML Engineer",
+      title: "Professional Direction",
+      description:
+        personalInfo.roles[0] || personalInfo.title,
       color: "text-emerald-400",
     },
     {
       icon: "💻",
       title: "Core Technologies",
-      description: "Python • SQL • Power BI",
+      description: technicalSkills
+        .slice(0, 5)
+        .join(" • "),
       color: "text-cyan-400",
     },
-  ];
+  ].filter((item) => item.description);
+
+  // Dynamic portfolio statistics
 
   const stats = [
     {
-      value: "BCA",
-      label: "Graduate",
+      value: data.skills === null
+        ? null
+        : technicalSkills.length,
+      label: "Technical Skills",
     },
     {
-      value: "Data Science",
-      label: "Current Focus",
+      value: data.certifications === null
+        ? null
+        : data.certifications.length,
+      label: "Certifications",
     },
     {
-      value: "AI/ML",
-      label: "Career Direction",
+      value: data.publications === null
+        ? null
+        : data.publications.length,
+      label: "Publications",
     },
-  ];
+  ].filter((stat) => stat.value !== null);
 
   return (
-
     <section
       id="about"
       className="relative py-24 scroll-mt-20
@@ -61,12 +123,10 @@ function About() {
         pointer-events-none"
       />
 
-
       {/* Main Container */}
 
       <div className="relative max-w-7xl
         mx-auto px-6 lg:px-8">
-
 
         {/* Section Heading */}
 
@@ -101,12 +161,10 @@ function About() {
 
         </div>
 
-
         {/* Two Column Layout */}
 
         <div className="grid lg:grid-cols-2
           gap-12 lg:gap-16 items-start">
-
 
           {/* LEFT SIDE - Biography */}
 
@@ -121,36 +179,40 @@ function About() {
 
             <div className="space-y-5">
 
-              {personalInfo.about.map((paragraph, index) => (
-
-                <p
-                  key={index}
-                  className="text-slate-400
-                  text-base md:text-lg
-                  leading-relaxed"
-                >
-
-                  {paragraph}
-
+              {personalInfo.about.length > 0 ? (
+                personalInfo.about.map(
+                  (paragraph, index) => (
+                    <p
+                      key={index}
+                      className="text-slate-400
+                      text-base md:text-lg
+                      leading-relaxed"
+                    >
+                      {paragraph}
+                    </p>
+                  )
+                )
+              ) : (
+                <p className="text-slate-400">
+                  No biography is currently available.
                 </p>
-
-              ))}
+              )}
 
             </div>
-
 
             {/* Location */}
 
-            <div className="flex items-center
-              gap-3 mt-8 text-cyan-400
-              font-mono text-sm">
+            {personalInfo.location && (
+              <div className="flex items-center
+                gap-3 mt-8 text-cyan-400
+                font-mono text-sm">
 
-              <span aria-hidden="true">📍</span>
+                <span aria-hidden="true">📍</span>
 
-              {personalInfo.location}
+                {personalInfo.location}
 
-            </div>
-
+              </div>
+            )}
 
             {/* Contact Button */}
 
@@ -170,7 +232,6 @@ function About() {
 
           </div>
 
-
           {/* RIGHT SIDE - Highlight Cards */}
 
           <div className="grid gap-4">
@@ -189,8 +250,6 @@ function About() {
                 transition-all duration-300"
               >
 
-                {/* Icon Container */}
-
                 <div className="w-14 h-14
                   shrink-0 rounded-xl
                   bg-slate-800/70
@@ -202,9 +261,6 @@ function About() {
                   </span>
 
                 </div>
-
-
-                {/* Card Content */}
 
                 <div>
 
@@ -232,51 +288,51 @@ function About() {
 
         </div>
 
+        {/* Dynamic Portfolio Statistics */}
 
-        {/* Professional and Career Statistics */}
+        {stats.length > 0 && (
+          <div className="grid grid-cols-1
+            sm:grid-cols-3 gap-6 mt-16">
 
-        <div className="grid grid-cols-1
-          sm:grid-cols-3 gap-6 mt-16">
+            {stats.map((stat) => (
 
-          {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="text-center p-6 lg:p-8
+                rounded-xl bg-[#0D1424]/60
+                border border-slate-800
+                hover:border-cyan-400/30
+                transition-all duration-300
+                flex flex-col items-center justify-center"
+              >
 
-            <div
-              key={stat.label}
-              className="text-center p-6 lg:p-8
-              rounded-xl bg-[#0D1424]/60
-              border border-slate-800
-              hover:border-cyan-400/30
-              transition-all duration-300
-              flex flex-col items-center justify-center"
-            >
+                <h3 className="text-2xl md:text-3xl
+                  lg:text-4xl font-bold
+                  bg-gradient-to-r
+                  from-cyan-400 to-violet-500
+                  bg-clip-text text-transparent">
 
-              <h3 className="text-2xl md:text-3xl
-                lg:text-4xl font-bold
-                bg-gradient-to-r
-                from-cyan-400 to-violet-500
-                bg-clip-text text-transparent">
+                  {stat.value}
 
-                {stat.value}
+                </h3>
 
-              </h3>
+                <p className="text-slate-400
+                  text-sm mt-3 font-mono">
 
-              <p className="text-slate-400
-                text-sm mt-3 font-mono">
+                  {stat.label}
 
-                {stat.label}
+                </p>
 
-              </p>
+              </div>
 
-            </div>
+            ))}
 
-          ))}
-
-        </div>
+          </div>
+        )}
 
       </div>
 
     </section>
-
   );
 }
 

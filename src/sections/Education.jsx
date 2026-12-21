@@ -1,7 +1,72 @@
 
-import { education, training } from "../data/portfolio";
+import usePublicPortfolio from "../hooks/usePublicPortfolio";
+import PublicSectionState from "../components/PublicSectionState";
+
+function formatMonthYear(value) {
+  if (!value) return "";
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function RecordState({ error, onRetry, emptyMessage }) {
+  return (
+    <div
+      role={error ? "alert" : "status"}
+      className="p-6 rounded-xl
+      border border-slate-800
+      bg-[#0D1424] text-slate-400"
+    >
+      <p>{error || emptyMessage}</p>
+
+      {error && typeof onRetry === "function" && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-4 px-4 py-2 rounded-lg
+          border border-cyan-400/30
+          text-cyan-400 hover:bg-cyan-400/10
+          transition-colors"
+        >
+          Try Again
+        </button>
+      )}
+    </div>
+  );
+}
 
 function Education() {
+  const {
+    data,
+    loading,
+    errors,
+    error,
+    refresh,
+  } = usePublicPortfolio();
+
+  const education = data.education ?? [];
+  const training = data.training ?? [];
+
+  const educationError = errors.education ?? error;
+  const trainingError = errors.training ?? error;
+
+  if (loading) {
+    return (
+      <PublicSectionState
+        id="education"
+        title="Education & Training"
+        loading={true}
+      />
+    );
+  }
+
   return (
     <section
       id="education"
@@ -53,139 +118,132 @@ function Education() {
           <p className="text-slate-400 text-lg
             max-w-2xl mt-6 leading-relaxed">
 
-            A journey of continuous learning,
-            academic development and technical growth.
+            Academic foundations and professional
+            training shaping my journey in
+            Data Science and Artificial Intelligence.
 
           </p>
 
         </div>
 
-
         {/* TWO COLUMN LAYOUT */}
 
-        <div className="grid grid-cols-1
-          lg:grid-cols-2 gap-12 lg:gap-16">
+        <div className="grid lg:grid-cols-2
+          gap-12 lg:gap-16">
 
-
-          {/* EDUCATION TIMELINE */}
+          {/* ACADEMIC EDUCATION */}
 
           <div>
 
             <div className="flex items-center
-              gap-4 mb-10">
+              gap-4 mb-8">
 
-              <div className="w-12 h-12 rounded-xl
-                bg-cyan-400/10 text-cyan-400
+              <div className="w-12 h-12
+                rounded-xl bg-cyan-400/10
                 flex items-center justify-center
-                font-mono font-bold">
+                text-2xl">
 
-                EDU
+                <span aria-hidden="true">🎓</span>
 
               </div>
 
               <h3 className="text-2xl
                 font-semibold text-white">
 
-                Education
+                Academic Education
 
               </h3>
 
             </div>
 
+            <div className="space-y-6">
 
-            <div className="relative border-l
-              border-cyan-400/25 ml-3 pl-8
-              space-y-8">
+              {educationError || education.length === 0 ? (
 
-              {education.map((item) => (
+                <RecordState
+                  error={educationError}
+                  onRetry={refresh}
+                  emptyMessage="No published education records are available."
+                />
 
-                <article
-                  key={item.degree}
-                  className="relative p-6 md:p-7
-                  rounded-2xl bg-[#0D1424]
-                  border border-slate-800
-                  hover:border-cyan-400/40
-                  hover:-translate-y-1
-                  hover:shadow-[0_0_25px_#00e5ff10]
-                  transition-all duration-300"
-                >
+              ) : (
 
-                  {/* TIMELINE DOT */}
+                education.map((item) => (
 
-                  <div className="absolute
-                    -left-[41px] top-8
-                    w-4 h-4 rounded-full
-                    bg-cyan-400 border-4
-                    border-[#050810]
-                    shadow-[0_0_12px_#22d3ee80]"
-                    aria-hidden="true"
-                  />
+                  <article
+                    key={item.id}
+                    className="relative p-7
+                    rounded-2xl bg-[#0D1424]
+                    border border-slate-800
+                    hover:border-cyan-400/40
+                    hover:-translate-y-1
+                    transition-all duration-300"
+                  >
 
+                    {/* GRADUATION YEAR */}
 
-                  {/* YEAR */}
+                    <span className="inline-flex
+                      px-3 py-1 rounded-full
+                      bg-cyan-400/10 text-cyan-400
+                      text-xs font-mono
+                      border border-cyan-400/20">
 
-                  <span className="inline-block
-                    px-3 py-1 rounded-md
-                    bg-cyan-400/10 text-cyan-400
-                    font-mono text-sm mb-4">
+                      {item.graduation_year}
 
-                    {item.year}
+                    </span>
 
-                  </span>
+                    {/* DEGREE */}
 
+                    <h4 className="text-xl
+                      font-semibold text-white mt-4">
 
-                  {/* DEGREE */}
+                      {item.degree}
 
-                  <h4 className="text-xl
-                    font-semibold text-white
-                    leading-relaxed">
+                    </h4>
 
-                    {item.degree}
+                    {/* INSTITUTION */}
 
-                  </h4>
+                    <p className="text-cyan-400
+                      font-medium mt-3">
 
+                      {item.institution}
 
-                  {/* INSTITUTION */}
+                    </p>
 
-                  <p className="text-cyan-400
-                    font-medium mt-3">
+                    {/* LOCATION */}
 
-                    {item.institution}
+                    {item.location && (
+                      <p className="text-slate-400
+                        text-sm mt-2">
 
-                  </p>
+                        {item.location}
 
+                      </p>
+                    )}
 
-                  {/* LOCATION */}
+                  </article>
 
-                  <p className="text-slate-400
-                    text-sm mt-2">
+                ))
 
-                    {item.location}
-
-                  </p>
-
-                </article>
-
-              ))}
+              )}
 
             </div>
 
           </div>
 
-
-          {/* PROFESSIONAL TRAINING TIMELINE */}
+          {/* PROFESSIONAL TRAINING */}
 
           <div>
 
             <div className="flex items-center
-              gap-4 mb-10">
+              gap-4 mb-8">
 
-              <div className="w-12 h-12 rounded-xl
-                bg-violet-400/10 text-violet-400
+              <div className="w-12 h-12
+                rounded-xl bg-violet-400/10
                 flex items-center justify-center
-                font-mono font-bold">
+                text-2xl">
 
-                DEV
+                <span aria-hidden="true">💻</span>
 
               </div>
 
@@ -198,127 +256,128 @@ function Education() {
 
             </div>
 
+            <div className="space-y-6">
 
-            <div className="relative border-l
-              border-violet-400/25 ml-3 pl-8
-              space-y-8">
+              {trainingError || training.length === 0 ? (
 
-              {training.map((item) => (
+                <RecordState
+                  error={trainingError}
+                  onRetry={refresh}
+                  emptyMessage="No published training records are available."
+                />
 
-                <article
-                  key={item.title}
-                  className="relative p-6 md:p-7
-                  rounded-2xl bg-[#0D1424]
-                  border border-slate-800
-                  hover:border-violet-400/40
-                  hover:-translate-y-1
-                  hover:shadow-[0_0_25px_#8b5cf610]
-                  transition-all duration-300"
-                >
+              ) : (
 
-                  {/* TIMELINE DOT */}
+                training.map((item) => (
 
-                  <div className="absolute
-                    -left-[41px] top-8
-                    w-4 h-4 rounded-full
-                    bg-violet-400 border-4
-                    border-[#050810]
-                    shadow-[0_0_12px_#8b5cf680]"
-                    aria-hidden="true"
-                  />
+                  <article
+                    key={item.id}
+                    className="relative p-7
+                    rounded-2xl bg-[#0D1424]
+                    border border-slate-800
+                    hover:border-violet-400/40
+                    hover:-translate-y-1
+                    transition-all duration-300"
+                  >
 
+                    {/* DURATION AND STATUS */}
 
-                  {/* DURATION AND STATUS */}
+                    <div className="flex flex-wrap
+                      items-center justify-between
+                      gap-3">
 
-                  <div className="flex flex-wrap
-                    items-center gap-3 mb-4">
+                      <span className="text-violet-400
+                        text-xs font-mono">
 
-                    <span className="px-3 py-1
-                      rounded-md bg-violet-400/10
-                      text-violet-400 font-mono
-                      text-xs">
-
-                      {item.duration}
-
-                    </span>
-
-                    {item.duration.includes("Present") && (
-
-                      <span className="inline-flex
-                        items-center gap-2 px-3 py-1
-                        rounded-full bg-emerald-400/10
-                        text-emerald-400 text-xs
-                        border border-emerald-400/20">
-
-                        <span className="w-2 h-2
-                          rounded-full bg-emerald-400
-                          motion-safe:animate-pulse"
-                        />
-
-                        Ongoing
+                        {formatMonthYear(item.start_date)}
+                        {" — "}
+                        {item.is_ongoing
+                          ? "Present"
+                          : formatMonthYear(item.end_date)}
 
                       </span>
 
-                    )}
+                      <span className={`inline-flex
+                        items-center gap-2 px-3 py-1
+                        rounded-full text-xs font-mono
+                        border ${
+                          item.is_ongoing
+                            ? "bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
+                            : "bg-violet-400/10 text-violet-400 border-violet-400/20"
+                        }`}>
 
-                  </div>
+                        {item.is_ongoing && (
+                          <span className="w-2 h-2
+                            rounded-full bg-emerald-400
+                            motion-safe:animate-pulse"
+                          />
+                        )}
 
+                        {item.is_ongoing
+                          ? "Ongoing"
+                          : "Completed"}
 
-                  {/* TRAINING TITLE */}
+                      </span>
 
-                  <h4 className="text-xl
-                    font-semibold text-white
-                    leading-relaxed">
+                    </div>
 
-                    {item.title}
+                    {/* TRAINING TITLE */}
 
-                  </h4>
+                    <h4 className="text-xl
+                      font-semibold text-white mt-4">
 
+                      {item.title}
 
-                  {/* INSTITUTION */}
+                    </h4>
 
-                  <p className="text-violet-400
-                    font-medium mt-3">
+                    {/* INSTITUTION */}
 
-                    {item.institution}
+                    <p className="text-violet-400
+                      font-medium mt-3">
 
-                  </p>
-
-
-                  {/* LOCATION */}
-
-                  <p className="text-slate-400
-                    text-sm mt-2">
-
-                    {item.location}
-
-                  </p>
-
-
-                  {/* DESCRIPTION */}
-
-                  <div className="mt-5 pt-5
-                    border-t border-slate-800">
-
-                    <p className="text-slate-400
-                      text-sm leading-relaxed">
-
-                      {item.description}
+                      {item.institution}
 
                     </p>
 
-                  </div>
+                    {/* LOCATION */}
 
-                </article>
+                    {item.location && (
+                      <p className="text-slate-400
+                        text-sm mt-2">
 
-              ))}
+                        {item.location}
+
+                      </p>
+                    )}
+
+                    {/* DESCRIPTION */}
+
+                    {item.description && (
+                      <div className="mt-5 pt-5
+                        border-t border-slate-800">
+
+                        <p className="text-slate-400
+                          text-sm leading-relaxed
+                          whitespace-pre-line">
+
+                          {item.description}
+
+                        </p>
+
+                      </div>
+                    )}
+
+                  </article>
+
+                ))
+
+              )}
 
             </div>
 
           </div>
 
         </div>
-
 
         {/* LEARNING PHILOSOPHY BANNER */}
 

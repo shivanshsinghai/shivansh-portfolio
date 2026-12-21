@@ -736,7 +736,7 @@ function PublicationsWorkspace({ resource }) {
             <OperationFeedback
                 type="info"
                 title="Public portfolio integration"
-                message="Publication changes are stored in Supabase. The public portfolio will reflect these changes after dynamic data integration."
+                message="Publication changes are reflected on the public portfolio after refreshing the page. Unpublished publications remain hidden."
             />
 
 

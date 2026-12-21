@@ -722,7 +722,7 @@ function ProjectsWorkspace({ resource }) {
             <OperationFeedback
                 type="info"
                 title="Public portfolio integration"
-                message="Project changes are stored in Supabase. The public portfolio will reflect these changes after dynamic data integration."
+                message="Project changes are reflected on the public portfolio after refreshing the page. Unpublished CMS projects remain hidden."
             />
 
 

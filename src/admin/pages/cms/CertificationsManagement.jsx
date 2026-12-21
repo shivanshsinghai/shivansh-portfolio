@@ -799,7 +799,7 @@ function CertificationsWorkspace({ resource }) {
             <OperationFeedback
                 type="info"
                 title="Public portfolio integration"
-                message="Certification changes are stored in Supabase. The public portfolio will reflect these changes after dynamic data integration."
+                message="Certification changes are reflected on the public portfolio after refreshing the page. Unpublished certifications remain hidden."
             />
 
 

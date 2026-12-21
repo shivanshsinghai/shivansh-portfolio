@@ -1,5 +1,43 @@
 # Digital Portfolio 2.0 — AI Review Register
 
+> **Current checkpoint - Phase 6 (2026-12-21):**
+> Phase 5 is complete at commit 326a0d6.
+> Phase 6 implementation, testing and review corrections are complete.
+> Final documentation commit and push remain pending.
+> Earlier statements are historical wherever superseded by this checkpoint.
+> Production readiness has not yet been established.
+
+## Phase 6 - Independent Gemini review
+
+Reviewer: Gemini Pro
+Scope: 62 files across the base package and supplements.
+Result: Approved with conditions.
+Score: 80/100.
+Critical and high findings: None reported.
+
+| Finding | Resolution |
+|---|---|
+| Local project image normalization | Corrected; two regression tests added |
+| Unsafe skill-array assumptions | Defensive checks added |
+| Missing certification issuer | Safe fallback added |
+| Empty navigation hash | Guard added |
+| Missing retry callback guard | Guard added |
+| Stale SSOT documentation | Updated; synchronization pending |
+
+Post-correction automated tests, lint and build passed.
+
+Review limitations:
+
+- Independent review was source-based.
+- Gemini did not execute the application or inspect live infrastructure.
+- No claim of exhaustive database security or production readiness.
+- Existing deferred security and technical debt remain applicable.
+
+---
+
+## Historical documentation
+
+
 > **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
 
 ## 0. Phase 5 independent review and correction dispositions

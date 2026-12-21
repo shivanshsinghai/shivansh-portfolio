@@ -1,5 +1,50 @@
 # Digital Portfolio 2.0 — Development Progress
 
+> **Current checkpoint - Phase 6 (2026-12-21):**
+> Phase 5 is complete at commit 326a0d6.
+> Phase 6 implementation, testing and review corrections are complete.
+> Final documentation commit and push remain pending.
+> Earlier statements are historical wherever superseded by this checkpoint.
+> Production readiness has not yet been established.
+
+## Current development progress
+
+| Phase | Status |
+|---|---|
+| 1 - Project foundation | Completed |
+| 2 - Supabase setup | Completed |
+| 3 - Database architecture | Completed |
+| 4 - Authentication | Completed with conditions |
+| 5 - Administrative CMS | Completed with conditions |
+| 6 - Dynamic public portfolio | 12/13 milestones; synchronization pending |
+| 7 - GitHub synchronization | Next |
+| 8 - Media and publications | Pending |
+| 9 - Contact and site settings | Pending |
+| 10 - Final verification and deployment | Pending |
+
+### Phase 6 milestones
+
+- 6.1 Architecture assessment - Complete
+- 6.2 Public data services - Complete
+- 6.3 Context and hooks - Complete
+- 6.4 Hero and About - Complete
+- 6.5 Skills - Complete
+- 6.6 Education and Training - Complete
+- 6.7 Certifications - Complete
+- 6.8 Publications - Complete
+- 6.9 Projects - Complete
+- 6.10 Navbar, Footer and Contact - Complete
+- 6.11 Security and regression testing - Complete
+- 6.12 Independent review and corrections - Complete
+- 6.13 SSOT and GitHub synchronization - Pending commit and push
+
+Phase 6 closes after successful commit and remote synchronization.
+
+---
+
+## Historical documentation
+
+
 > **Current checkpoint — 2026-12-20:** Phase 5 implementation and regression review approved with conditions. Application/test baseline `11cc5ae648c4e88f5982050a7c40e558131a16ad` (developer terminal confirms push and parity). Phase 5.15 closes only after this documentation package and ESLint change are committed and pushed. Earlier checkpoint statements below are historical where superseded. Production readiness is not established.
 
 ## 0. Phase 5 closeout and authoritative resume point

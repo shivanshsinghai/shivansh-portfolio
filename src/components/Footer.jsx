@@ -9,6 +9,8 @@ import {
   Heart,
 } from "lucide-react";
 
+import usePublicProfile from "../hooks/usePublicProfile";
+
 const quickLinks = [
   { name: "Home", href: "#home" },
   { name: "About Me", href: "#about" },
@@ -23,40 +25,95 @@ const exploreLinks = [
   { name: "Contact", href: "#contact" },
 ];
 
-const socialLinks = [
-  {
-    name: "GitHub",
-    icon: Code2,
-    url: "https://github.com/shivanshsinghai",
-  },
-  {
-    name: "LinkedIn",
-    icon: BriefcaseBusiness,
-    url: "https://www.linkedin.com/in/shivanshsingh-ai",
-  },
-  {
-    name: "Email",
-    icon: Mail,
-    url: "mailto:aiml.sk.singh@gmail.com",
-  },
-];
+function FooterLinks({ title, links }) {
+  return (
+    <div>
+      <h3 className="text-white font-semibold mb-6">
+        {title}
+      </h3>
+
+      <ul className="space-y-4">
+        {links.map((link) => (
+          <li key={link.href}>
+            <a
+              href={link.href}
+              className="text-slate-400 text-sm
+              hover:text-cyan-400
+              transition-colors duration-300"
+            >
+              {link.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Footer() {
+  const { personalInfo } = usePublicProfile();
 
   const currentYear = new Date().getFullYear();
+
+  const name = personalInfo?.name || "Portfolio";
+
+  const initials =
+    personalInfo?.shortName ||
+    personalInfo?.name
+      ?.split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase() ||
+    "P";
+
+  const email = personalInfo?.email?.trim() || "";
+
+  const validEmail =
+    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
+      email
+    );
+
+  const resumeUrl = personalInfo?.resume || null;
+
+  const socialLinks = [
+    {
+      name: "GitHub",
+      icon: Code2,
+      url: personalInfo?.github,
+      external: true,
+    },
+    {
+      name: "LinkedIn",
+      icon: BriefcaseBusiness,
+      url: personalInfo?.linkedin,
+      external: true,
+    },
+    {
+      name: "Email",
+      icon: Mail,
+      url: validEmail ? `mailto:${email}` : null,
+      external: false,
+    },
+  ].filter((link) => Boolean(link.url));
 
   function scrollToTop() {
     window.scrollTo({
       top: 0,
       behavior: window.matchMedia(
         "(prefers-reduced-motion: reduce)"
-      ).matches ? "auto" : "smooth",
+      ).matches
+        ? "auto"
+        : "smooth",
     });
   }
 
   return (
-    <footer className="relative overflow-hidden
-      bg-[#050810] border-t border-slate-800/70">
+    <footer
+      className="relative overflow-hidden
+      bg-[#050810] border-t border-slate-800/70"
+    >
 
       {/* GRADIENT TOP BORDER */}
 
@@ -89,293 +146,222 @@ export default function Footer() {
 
           {/* PERSONAL BRAND */}
 
-          <div className="sm:col-span-2
-            lg:col-span-1">
+          <div>
 
             <a
               href="#home"
-              className="inline-block text-cyan-400
-              font-mono font-bold text-3xl mb-5"
+              className="inline-flex items-center
+              gap-3 mb-6 group"
             >
-              {"<SS />"}
+
+              <div className="w-12 h-12
+                rounded-xl border
+                border-cyan-400/40
+                bg-cyan-400/10
+                flex items-center justify-center
+                text-cyan-400 font-bold font-mono
+                group-hover:bg-cyan-400
+                group-hover:text-black
+                transition-all duration-300">
+
+                {initials}
+
+              </div>
+
+              <div>
+
+                <h3 className="text-white
+                  font-semibold">
+
+                  {name}
+
+                </h3>
+
+                <p className="text-cyan-400
+                  text-xs font-mono">
+
+                  PORTFOLIO
+
+                </p>
+
+              </div>
+
             </a>
 
-            <h3 className="text-xl
-              font-bold text-white mb-2">
+            {personalInfo?.title && (
+              <p className="text-slate-300
+                text-sm font-medium mb-3">
 
-              Shivansh Singh
+                {personalInfo.title}
 
-            </h3>
+              </p>
+            )}
 
-            <p className="text-cyan-400
-              text-sm font-medium mb-4">
+            {personalInfo?.tagline && (
+              <p className="text-slate-400
+                text-sm leading-relaxed">
 
-              Aspiring AI/ML Engineer
+                {personalInfo.tagline}
 
-            </p>
+              </p>
+            )}
 
-            <p className="text-slate-400
-              text-sm leading-relaxed">
+            {personalInfo?.location && (
+              <p className="text-slate-500
+                text-xs mt-4">
 
-              Turning data into insights,
-              ideas into solutions, and ambition
-              into meaningful innovation.
+                {personalInfo.location}
 
-            </p>
+              </p>
+            )}
 
-            {/* SOCIAL ICONS */}
+            {personalInfo?.availability && (
+              <div className="inline-flex
+                items-center gap-2 mt-5
+                px-3 py-2 rounded-lg
+                border border-slate-700
+                bg-slate-800/40">
 
-            <div className="flex gap-3 mt-6">
+                <span className="w-2 h-2
+                  rounded-full bg-cyan-400"
+                />
 
-              {socialLinks.map(
-                ({ name, icon: Icon, url }) => (
+                <span className="text-slate-300
+                  text-xs">
 
-                  <a
-                    key={name}
-                    href={url}
-                    target={
-                      name === "Email"
-                        ? undefined
-                        : "_blank"
-                    }
-                    rel={
-                      name === "Email"
-                        ? undefined
-                        : "noopener noreferrer"
-                    }
-                    aria-label={name}
-                    title={name}
-                    className="w-11 h-11 rounded-lg
-                    flex items-center justify-center
-                    bg-[#0D1424] border border-slate-800
-                    text-slate-400
-                    hover:text-cyan-400
-                    hover:border-cyan-400/50
-                    hover:-translate-y-1
-                    hover:shadow-[0_0_20px_#22d3ee15]
-                    transition-all duration-300"
-                  >
+                  {personalInfo.availability}
 
-                    <Icon size={19} />
+                </span>
 
-                  </a>
-
-                )
-              )}
-
-            </div>
+              </div>
+            )}
 
           </div>
-
 
           {/* QUICK LINKS */}
 
-          <div>
-
-            <h3 className="text-white
-              font-semibold mb-6">
-
-              Quick Links
-
-            </h3>
-
-            <ul className="space-y-4">
-
-              {quickLinks.map((link) => (
-
-                <li key={link.name}>
-
-                  <a
-                    href={link.href}
-                    className="group inline-flex
-                    items-center gap-2
-                    text-slate-400 text-sm
-                    hover:text-cyan-400
-                    transition-colors duration-300"
-                  >
-
-                    <span className="text-cyan-400
-                      opacity-0 group-hover:opacity-100
-                      transition-opacity">
-
-                      →
-
-                    </span>
-
-                    {link.name}
-
-                  </a>
-
-                </li>
-
-              ))}
-
-            </ul>
-
-          </div>
-
+          <FooterLinks
+            title="Quick Links"
+            links={quickLinks}
+          />
 
           {/* EXPLORE LINKS */}
 
+          <FooterLinks
+            title="Explore"
+            links={exploreLinks}
+          />
+
+          {/* SOCIAL LINKS */}
+
           <div>
 
             <h3 className="text-white
               font-semibold mb-6">
 
-              Explore
+              Connect With Me
 
             </h3>
 
-            <ul className="space-y-4">
+            <div className="space-y-3">
 
-              {exploreLinks.map((link) => (
+              {socialLinks.map((link) => {
+                const Icon = link.icon;
 
-                <li key={link.name}>
-
+                return (
                   <a
-                    href={link.href}
-                    className="group inline-flex
-                    items-center gap-2
+                    key={link.name}
+                    href={link.url}
+                    target={
+                      link.external
+                        ? "_blank"
+                        : undefined
+                    }
+                    rel={
+                      link.external
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className="group flex
+                    items-center justify-between
+                    gap-3 px-4 py-3 rounded-lg
+                    border border-slate-800
+                    bg-[#0D1424]
                     text-slate-400 text-sm
                     hover:text-cyan-400
-                    transition-colors duration-300"
+                    hover:border-cyan-400/40
+                    transition-all duration-300"
                   >
 
-                    <span className="text-cyan-400
-                      opacity-0 group-hover:opacity-100
-                      transition-opacity">
+                    <span className="flex
+                      items-center gap-3">
 
-                      →
+                      <Icon
+                        size={18}
+                        aria-hidden="true"
+                      />
+
+                      {link.name}
 
                     </span>
 
-                    {link.name}
+                    <ArrowUpRight
+                      size={15}
+                      aria-hidden="true"
+                      className="group-hover:translate-x-1
+                      group-hover:-translate-y-1
+                      transition-transform"
+                    />
 
                   </a>
+                );
+              })}
 
-                </li>
+              {resumeUrl && (
+                <a
+                  href={resumeUrl}
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center
+                  justify-center gap-3
+                  px-4 py-3 rounded-lg
+                  border border-cyan-400/40
+                  text-cyan-400 text-sm
+                  font-semibold
+                  hover:bg-cyan-400
+                  hover:text-black
+                  transition-all duration-300"
+                >
 
-              ))}
+                  <Download size={17} />
 
-            </ul>
+                  Download Resume
 
-          </div>
+                </a>
+              )}
 
+              {socialLinks.length === 0 &&
+                !resumeUrl && (
+                  <p className="text-slate-500
+                    text-sm">
 
-          {/* LET'S CONNECT */}
+                    Contact links are currently
+                    unavailable.
 
-          <div>
-
-            <h3 className="text-white
-              font-semibold mb-6">
-
-              Let's Connect
-
-            </h3>
-
-            <p className="text-slate-400
-              text-sm leading-relaxed mb-5">
-
-              Interested in working together
-              or discussing an opportunity?
-
-            </p>
-
-            <a
-              href="mailto:aiml.sk.singh@gmail.com"
-              className="inline-flex items-center
-              gap-2 text-cyan-400 text-sm
-              break-all hover:text-cyan-300
-              transition-colors"
-            >
-
-              <Mail size={16} className="shrink-0" />
-
-              aiml.sk.singh@gmail.com
-
-            </a>
-
-            <div className="mt-6">
-
-              <a
-                href="/documents/resume.pdf"
-                download
-                className="inline-flex items-center
-                justify-center gap-2 px-5 py-3
-                rounded-lg border border-cyan-400/30
-                text-cyan-400 text-sm font-medium
-                hover:bg-cyan-400 hover:text-[#050810]
-                transition-all duration-300"
-              >
-
-                <Download size={16} />
-
-                Download Resume
-
-              </a>
+                  </p>
+                )}
 
             </div>
 
-            <a
-              href="#contact"
-              className="inline-flex items-center
-              gap-2 text-slate-400 text-sm mt-5
-              hover:text-cyan-400 transition-colors"
-            >
-
-              Get in touch
-
-              <ArrowUpRight size={15} />
-
-            </a>
-
           </div>
 
         </div>
 
-
-        {/* PERSONAL PHILOSOPHY */}
-
-        <div className="relative overflow-hidden
-          rounded-2xl border border-slate-800
-          bg-gradient-to-r from-cyan-500/5
-          to-violet-500/5 p-8 text-center mb-10">
-
-          <p className="font-mono text-xs
-            tracking-widest text-cyan-400 mb-3">
-
-            // PERSONAL PHILOSOPHY
-
-          </p>
-
-          <h3 className="text-2xl md:text-3xl
-            font-bold text-white mb-3">
-
-            Learn. Build.{" "}
-
-            <span className="bg-gradient-to-r
-              from-cyan-400 to-violet-500
-              bg-clip-text text-transparent">
-
-              Evolve.
-
-            </span>
-
-          </h3>
-
-          <p className="text-slate-400 text-sm">
-
-            Never stop becoming better.
-
-          </p>
-
-        </div>
-
-
         {/* COPYRIGHT AND BACK TO TOP */}
 
-        <div className="border-t border-slate-800
-          pt-8">
+        <div className="border-t
+          border-slate-800 pt-8">
 
           <div className="flex flex-col
             md:flex-row items-center
@@ -384,41 +370,47 @@ export default function Footer() {
             <p className="text-slate-500
               text-sm text-center md:text-left">
 
-              © {currentYear} Shivansh Singh.
+              © {currentYear}{" "}
+              {personalInfo?.name && (
+                <>{personalInfo.name}. </>
+              )}
               All rights reserved.
 
             </p>
 
-            <div className="flex items-center
-              flex-wrap justify-center gap-2
-              text-slate-500 text-sm">
+            {personalInfo?.name && (
+              <div className="flex items-center
+                flex-wrap justify-center gap-2
+                text-slate-500 text-sm">
 
-              Designed & Developed with
+                Designed & Developed with
 
-              <Heart
-                size={15}
-                className="text-cyan-400"
-              />
+                <Heart
+                  size={15}
+                  className="text-cyan-400"
+                  aria-hidden="true"
+                />
 
-              by
+                by
 
-              <span className="text-cyan-400
-                font-medium">
+                <span className="text-cyan-400
+                  font-medium">
 
-                Shivansh Singh
+                  {personalInfo.name}
 
-              </span>
+                </span>
 
-            </div>
+              </div>
+            )}
 
             <button
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              title="Back to top"
               className="group flex items-center
               gap-2 px-4 py-3 rounded-lg
-              bg-[#0D1424] border border-slate-800
+              bg-[#0D1424]
+              border border-slate-800
               text-slate-400 text-xs
               hover:text-cyan-400
               hover:border-cyan-400/40

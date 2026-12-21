@@ -1,7 +1,13 @@
 
 import { useState, useEffect } from "react";
 import { Menu, X, Download } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+} from "motion/react";
+
+import usePublicProfile from "../hooks/usePublicProfile";
 
 const navLinks = [
   { name: "Home", href: "#home" },
@@ -15,11 +21,30 @@ const navLinks = [
 ];
 
 export default function Navbar() {
+  const { personalInfo } = usePublicProfile();
+
   const [isOpen, setIsOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("#home");
+  const [activeSection, setActiveSection] =
+    useState("#home");
+
   const [scrolled, setScrolled] = useState(false);
 
   const reduceMotion = useReducedMotion();
+
+  const name = personalInfo?.name || "Portfolio";
+
+  const initials =
+    personalInfo?.shortName ||
+    personalInfo?.name
+      ?.split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase() ||
+    "P";
+
+  const resumeUrl = personalInfo?.resume || null;
 
   // DETECT CURRENT SECTION
 
@@ -55,12 +80,19 @@ export default function Navbar() {
     window.addEventListener("resize", handleScroll);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
+
+      window.removeEventListener(
+        "resize",
+        handleScroll
+      );
     };
   }, []);
 
-  // CLOSE MENU ON ESCAPE
+  // CLOSE MOBILE MENU WITH ESCAPE
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -69,10 +101,16 @@ export default function Navbar() {
       }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   }, []);
 
@@ -83,103 +121,154 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50
-      backdrop-blur-xl border-b
-      transition-all duration-300 ${
-        scrolled
-          ? "bg-[#050810]/95 border-slate-800 shadow-lg"
-          : "bg-[#050810]/80 border-slate-800/50"
-      }`}
+      className={`fixed top-0 left-0
+        w-full z-50 transition-all duration-300 ${
+          scrolled || isOpen
+            ? "bg-[#050810]/95 backdrop-blur-xl border-b border-slate-800"
+            : "bg-[#050810]/70 backdrop-blur-md"
+        }`}
     >
+
       <nav
         aria-label="Main navigation"
-        className="max-w-7xl mx-auto px-6 lg:px-8
-        h-20 flex items-center justify-between gap-6"
+        className="max-w-7xl mx-auto
+        px-6 lg:px-8 h-20 flex
+        items-center justify-between gap-5"
       >
 
-        {/* LOGO */}
+        {/* DYNAMIC BRAND */}
 
         <a
           href="#home"
           onClick={() => handleNavigation("#home")}
-          className="text-cyan-400 font-mono
-          font-bold text-2xl whitespace-nowrap
-          hover:text-cyan-300 transition-colors"
+          aria-label={`${name} — Home`}
+          className="flex items-center
+          gap-3 shrink-0 group"
         >
-          {"<SS />"}
+
+          <div className="w-11 h-11
+            rounded-xl flex items-center
+            justify-center border
+            border-cyan-400/40
+            bg-cyan-400/10 text-cyan-400
+            font-bold font-mono
+            group-hover:bg-cyan-400
+            group-hover:text-black
+            transition-all duration-300">
+
+            {initials}
+
+          </div>
+
+          <div className="hidden sm:block">
+
+            <p className="text-white
+              font-semibold text-sm">
+
+              {name}
+
+            </p>
+
+            <p className="text-cyan-400
+              font-mono text-[10px]
+              tracking-widest">
+
+              PORTFOLIO
+
+            </p>
+
+          </div>
+
         </a>
 
         {/* DESKTOP NAVIGATION */}
 
-        <div className="hidden xl:flex items-center gap-6">
+        <div className="hidden xl:flex
+          items-center gap-5">
 
           {navLinks.map((link) => {
-            const isActive = activeSection === link.href;
+            const isActive =
+              activeSection === link.href;
 
             return (
               <a
                 key={link.name}
                 href={link.href}
-                onClick={() => handleNavigation(link.href)}
-                aria-current={isActive ? "location" : undefined}
-                className={`relative py-2 text-sm
-                font-medium transition-colors duration-300 ${
-                  isActive
-                    ? "text-cyan-400"
-                    : "text-slate-300 hover:text-cyan-400"
-                }`}
+                onClick={() =>
+                  handleNavigation(link.href)
+                }
+                aria-current={
+                  isActive ? "location" : undefined
+                }
+                className={`relative text-sm
+                  font-medium transition-colors
+                  duration-300 whitespace-nowrap ${
+                    isActive
+                      ? "text-cyan-400"
+                      : "text-slate-400 hover:text-cyan-400"
+                  }`}
               >
+
                 {link.name}
 
                 {isActive && (
-                  <motion.span
-                    layoutId={
-                      reduceMotion ? undefined : "activeNav"
-                    }
-                    className="absolute bottom-0 left-0
-                    right-0 h-[2px] rounded-full
-                    bg-gradient-to-r
-                    from-cyan-400 to-violet-500"
-                    transition={{
-                      duration: reduceMotion ? 0 : 0.25,
-                    }}
+                  <span className="absolute
+                    -bottom-2 left-0 w-full
+                    h-0.5 rounded-full
+                    bg-cyan-400"
                   />
                 )}
+
               </a>
             );
           })}
 
         </div>
 
-        {/* RESUME BUTTON */}
+        {/* DESKTOP RESUME */}
 
-        <a
-          href="/documents/resume.pdf"
-          download
-          className="hidden xl:inline-flex items-center
-          gap-2 px-5 py-3 rounded-lg
-          border border-cyan-400/30
-          text-cyan-400 text-sm font-semibold
-          hover:bg-cyan-400 hover:text-[#050810]
-          hover:shadow-[0_0_20px_#22d3ee30]
-          transition-all duration-300"
-        >
-          Resume
-          <Download size={15} />
-        </a>
+        {resumeUrl && (
+          <a
+            href={resumeUrl}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden xl:inline-flex
+            items-center gap-2 shrink-0
+            px-4 py-3 rounded-lg
+            border border-cyan-400/40
+            text-cyan-400 text-sm font-semibold
+            hover:bg-cyan-400 hover:text-black
+            transition-all duration-300"
+          >
+
+            Resume
+
+            <Download size={16} />
+
+          </a>
+        )}
 
         {/* MOBILE MENU BUTTON */}
 
         <button
           type="button"
-          onClick={() => setIsOpen((previous) => !previous)}
-          className="xl:hidden text-cyan-400 p-2
-          rounded-lg hover:bg-cyan-400/10"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
+          onClick={() =>
+            setIsOpen((previous) => !previous)
+          }
+          className="xl:hidden text-slate-300
+          hover:text-cyan-400 transition-colors"
+          aria-label={
+            isOpen ? "Close menu" : "Open menu"
+          }
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+
+          {isOpen
+            ? <X size={28} />
+            : <Menu size={28} />}
+
         </button>
 
       </nav>
@@ -187,6 +276,7 @@ export default function Navbar() {
       {/* MOBILE NAVIGATION */}
 
       <AnimatePresence>
+
         {isOpen && (
           <motion.div
             id="mobile-navigation"
@@ -217,35 +307,48 @@ export default function Navbar() {
                         handleNavigation(link.href)
                       }
                       aria-current={
-                        isActive ? "location" : undefined
-                      }
-                      className={`px-4 py-3 rounded-lg
-                      text-sm font-medium border
-                      transition-all duration-300 ${
                         isActive
-                          ? "text-cyan-400 bg-cyan-400/10 border-cyan-400/20"
-                          : "text-slate-300 border-transparent hover:text-cyan-400 hover:bg-cyan-400/5"
-                      }`}
+                          ? "location"
+                          : undefined
+                      }
+                      className={`px-4 py-3
+                        rounded-lg text-sm
+                        font-medium border
+                        transition-all duration-300 ${
+                          isActive
+                            ? "text-cyan-400 bg-cyan-400/10 border-cyan-400/20"
+                            : "text-slate-300 border-transparent hover:text-cyan-400 hover:bg-cyan-400/5"
+                        }`}
                     >
+
                       {link.name}
+
                     </a>
                   );
                 })}
 
-                <a
-                  href="/documents/resume.pdf"
-                  download
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center
-                  gap-2 mt-4 px-5 py-3 rounded-lg
-                  border border-cyan-400/40
-                  text-cyan-400 font-semibold
-                  hover:bg-cyan-400 hover:text-[#050810]
-                  transition-all duration-300"
-                >
-                  Download Resume
-                  <Download size={16} />
-                </a>
+                {resumeUrl && (
+                  <a
+                    href={resumeUrl}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center
+                    justify-center gap-2 mt-4
+                    px-5 py-3 rounded-lg
+                    border border-cyan-400/40
+                    text-cyan-400 font-semibold
+                    hover:bg-cyan-400 hover:text-black
+                    transition-all duration-300"
+                  >
+
+                    Download Resume
+
+                    <Download size={16} />
+
+                  </a>
+                )}
 
               </div>
 
@@ -253,6 +356,7 @@ export default function Navbar() {
 
           </motion.div>
         )}
+
       </AnimatePresence>
 
     </header>

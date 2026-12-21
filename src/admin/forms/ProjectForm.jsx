@@ -231,7 +231,7 @@ export default function ProjectForm({
                     <OperationFeedback
                         type="info"
                         title="Public portfolio integration"
-                        message="Project visibility and featured settings are saved in the database. They will affect the public portfolio after dynamic data integration is completed."
+                        message="Project visibility and featured settings are reflected on the public portfolio after refreshing the page."
                     />
 
                 </div>

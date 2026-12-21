@@ -8,7 +8,7 @@ export default function PublicPortfolioRoute() {
 
     useEffect(() => {
 
-        if (!hash) {
+        if (!hash || hash.length <= 1) {
 
             window.scrollTo(0, 0);
 

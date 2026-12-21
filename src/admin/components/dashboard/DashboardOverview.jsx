@@ -501,8 +501,7 @@ export default function DashboardOverview() {
                 <p className="text-xs leading-relaxed text-slate-500">
 
                     Statistics reflect records stored in the CMS database.
-                    Published records may not appear on the public portfolio
-                    until dynamic content integration is completed.
+                    Published records appear on the public portfolio after refreshing the page. Statistics include records stored in the CMS, not all live GitHub repositories.
 
                 </p>
 

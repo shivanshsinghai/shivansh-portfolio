@@ -1,49 +1,72 @@
 
-import { skills } from "../data/portfolio";
+import usePublicPortfolio from "../hooks/usePublicPortfolio";
+import PublicSectionState from "../components/PublicSectionState";
+
+const CATEGORY_STYLES = {
+  cyan: {
+    color: "text-cyan-400",
+    background: "bg-cyan-400/10",
+    border: "hover:border-cyan-400/50",
+  },
+
+  violet: {
+    color: "text-violet-400",
+    background: "bg-violet-400/10",
+    border: "hover:border-violet-400/50",
+  },
+
+  emerald: {
+    color: "text-emerald-400",
+    background: "bg-emerald-400/10",
+    border: "hover:border-emerald-400/50",
+  },
+
+  amber: {
+    color: "text-amber-400",
+    background: "bg-amber-400/10",
+    border: "hover:border-amber-400/50",
+  },
+
+  blue: {
+    color: "text-blue-400",
+    background: "bg-blue-400/10",
+    border: "hover:border-blue-400/50",
+  },
+
+  purple: {
+    color: "text-purple-400",
+    background: "bg-purple-400/10",
+    border: "hover:border-purple-400/50",
+  },
+};
 
 function Skills() {
+  const {
+    data,
+    loading,
+    errors,
+    error,
+    refresh,
+  } = usePublicPortfolio();
 
-  const categoryStyles = [
-    {
-      icon: "</>",
-      color: "text-cyan-400",
-      background: "bg-cyan-400/10",
-      border: "hover:border-cyan-400/50",
-    },
-    {
-      icon: "Σ",
-      color: "text-violet-400",
-      background: "bg-violet-400/10",
-      border: "hover:border-violet-400/50",
-    },
-    {
-      icon: "▥",
-      color: "text-emerald-400",
-      background: "bg-emerald-400/10",
-      border: "hover:border-emerald-400/50",
-    },
-    {
-      icon: "DB",
-      color: "text-amber-400",
-      background: "bg-amber-400/10",
-      border: "hover:border-amber-400/50",
-    },
-    {
-      icon: ">_",
-      color: "text-blue-400",
-      background: "bg-blue-400/10",
-      border: "hover:border-blue-400/50",
-    },
-    {
-      icon: "AI",
-      color: "text-purple-400",
-      background: "bg-purple-400/10",
-      border: "hover:border-purple-400/50",
-    },
-  ];
+  const skills = data.skills ?? [];
+
+  const sectionError = errors.skills ?? error;
+
+  if (loading || sectionError || skills.length === 0) {
+    return (
+      <PublicSectionState
+        id="skills"
+        title="Technical Skills"
+        loading={loading}
+        error={sectionError}
+        onRetry={refresh}
+        emptyMessage="No published skills are available."
+      />
+    );
+  }
 
   return (
-
     <section
       id="skills"
       className="relative py-24 scroll-mt-20
@@ -59,7 +82,6 @@ function Skills() {
 
       <div className="relative max-w-7xl
         mx-auto px-6 lg:px-8">
-
 
         {/* Section Heading */}
 
@@ -103,21 +125,23 @@ function Skills() {
 
         </div>
 
-
-        {/* Skills Grid */}
+        {/* Dynamic Skills Grid */}
 
         <div className="grid grid-cols-1
           md:grid-cols-2 xl:grid-cols-3 gap-6">
 
-          {skills.map((category, index) => {
+          {skills.map((category) => {
 
             const style =
-              categoryStyles[index % categoryStyles.length];
+              CATEGORY_STYLES[category.theme] ??
+              CATEGORY_STYLES.cyan;
+
+            const items = category.skills ?? [];
 
             return (
 
               <article
-                key={category.category}
+                key={category.id}
                 className={`group p-7 rounded-2xl
                 bg-[#0D1424] border border-slate-800
                 ${style.border}
@@ -126,10 +150,10 @@ function Skills() {
                 transition-all duration-300`}
               >
 
+                {/* Dynamic Category Icon */}
 
-                {/* Category Icon */}
-
-                <div className={`w-14 h-14
+                <div
+                  className={`w-14 h-14
                   rounded-xl flex items-center
                   justify-center font-mono
                   text-xl font-bold mb-6
@@ -138,48 +162,55 @@ function Skills() {
                   aria-hidden="true"
                 >
 
-                  {style.icon}
+                  {category.icon || "</>"}
 
                 </div>
 
-
-                {/* Category Title */}
+                {/* Dynamic Category Title */}
 
                 <h3 className={`text-xl
                   font-semibold mb-5 ${style.color}`}>
 
-                  {category.category}
+                  {category.name}
 
                 </h3>
-
 
                 {/* Individual Skills */}
 
                 <div className="flex flex-wrap gap-2">
 
-                  {category.items.map((skill) => (
+                  {items.length > 0 ? (
 
-                    <span
-                      key={skill}
-                      className="px-3 py-2
-                      text-sm text-slate-300
-                      bg-slate-800/60
-                      border border-slate-700/60
-                      rounded-lg
-                      hover:text-cyan-400
-                      hover:border-cyan-400/40
-                      hover:bg-cyan-400/5
-                      transition-all duration-300"
-                    >
+                    items.map((skill) => (
 
-                      {skill}
+                      <span
+                        key={skill.id}
+                        className="px-3 py-2
+                        text-sm text-slate-300
+                        bg-slate-800/60
+                        border border-slate-700/60
+                        rounded-lg
+                        hover:text-cyan-400
+                        hover:border-cyan-400/40
+                        hover:bg-cyan-400/5
+                        transition-all duration-300"
+                      >
 
-                    </span>
+                        {skill.name}
 
-                  ))}
+                      </span>
+
+                    ))
+
+                  ) : (
+
+                    <p className="text-slate-500 text-sm">
+                      No published skills yet.
+                    </p>
+
+                  )}
 
                 </div>
-
 
                 {/* Decorative Bottom Line */}
 
@@ -190,11 +221,14 @@ function Skills() {
                   to-transparent"
                 />
 
+                {/* Dynamic Skill Count */}
+
                 <p className="text-xs font-mono
                   text-slate-500 mt-4">
 
-                  {category.items.length}{" "}
-                  {category.category === "Currently Learning"
+                  {items.length}{" "}
+
+                  {category.is_learning
                     ? "learning topics"
                     : "skills & technologies"}
 
@@ -207,7 +241,6 @@ function Skills() {
           })}
 
         </div>
-
 
         {/* Continuous Learning Banner */}
 
@@ -238,7 +271,6 @@ function Skills() {
       </div>
 
     </section>
-
   );
 }
 
