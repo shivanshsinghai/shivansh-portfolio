@@ -32,6 +32,7 @@ import {
 import { syncGithubRepositories, getGithubSyncEnabled } from "../../../services/cms/githubSyncService";
 
 import ProjectForm from "../../forms/ProjectForm";
+import MediaUpload from "../../components/common/MediaUpload";
 
 import PageHeader from "../../components/common/PageHeader";
 import StatCard from "../../components/common/StatCard";
@@ -184,9 +185,23 @@ function ProjectsWorkspace({ resource }) {
     const [accessBlocked, setAccessBlocked] = useState(false);
 
     const operationLock = useRef(false);
+    const uploadLock = useRef(false);
+    const [mediaUploading, setMediaUploading] = useState(false);
+
+    function beginMediaUpload() {
+        if (!mountedRef.current || operationLock.current || uploadLock.current || busy || confirmation || controlsDisabled || !editor) return false;
+        uploadLock.current = true;
+        setMediaUploading(true);
+        return true;
+    }
+
+    function endMediaUpload() {
+        uploadLock.current = false;
+        if (mountedRef.current) setMediaUploading(false);
+    }
     const mountedRef = useRef(false);
 
-    const busy = submitting || refreshing;
+    const busy = mediaUploading || submitting || refreshing;
 
     const dirty = Boolean(
         editor &&
@@ -263,7 +278,7 @@ function ProjectsWorkspace({ resource }) {
         return () => { active = false; };
     }, [refreshing]);
 
-    useUnsavedChanges(dirty, submitting);
+    useUnsavedChanges(dirty || mediaUploading, submitting);
 
 
     // ========================================================
@@ -280,7 +295,7 @@ function ProjectsWorkspace({ resource }) {
 
     function openEditor(record = null) {
 
-        if (controlsDisabled || operationLock.current) {
+        if (controlsDisabled || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -301,6 +316,11 @@ function ProjectsWorkspace({ resource }) {
 
 
     function handleChange(value, name) {
+        if (uploadLock.current || operationLock.current) return;
+        applyFieldChange(value, name);
+    }
+
+    function applyFieldChange(value, name) {
 
         setValues((previous) => ({
             ...previous,
@@ -321,7 +341,7 @@ function ProjectsWorkspace({ resource }) {
 
     function handleCancel() {
 
-        if (busy || operationLock.current) {
+        if (busy || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -432,7 +452,7 @@ function ProjectsWorkspace({ resource }) {
         if (
             !editor ||
             controlsDisabled ||
-            operationLock.current
+            uploadLock.current || operationLock.current
         ) {
             return;
         }
@@ -519,7 +539,7 @@ function ProjectsWorkspace({ resource }) {
         if (
             controlsDisabled ||
             editor ||
-            operationLock.current
+            uploadLock.current || operationLock.current
         ) {
             return;
         }
@@ -543,7 +563,7 @@ function ProjectsWorkspace({ resource }) {
 
     async function handleDelete(record) {
 
-        if (controlsDisabled || operationLock.current) {
+        if (controlsDisabled || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -595,7 +615,7 @@ function ProjectsWorkspace({ resource }) {
 
     async function reloadRecords() {
 
-        if (busy || operationLock.current) {
+        if (busy || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -659,7 +679,7 @@ function ProjectsWorkspace({ resource }) {
 
     function handleRefresh() {
 
-        if (busy || operationLock.current) {
+        if (busy || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -681,7 +701,7 @@ function ProjectsWorkspace({ resource }) {
 
 
     async function handleGithubSync() {
-        if (syncEnabled !== true || controlsDisabled || editor || operationLock.current) return;
+        if (syncEnabled !== true || controlsDisabled || editor || uploadLock.current || operationLock.current) return;
 
         operationLock.current = true;
         setSubmitting(true);
@@ -727,7 +747,7 @@ function ProjectsWorkspace({ resource }) {
 
     async function handleConfirmation() {
 
-        if (!confirmation || operationLock.current) {
+        if (!confirmation || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -897,19 +917,77 @@ function ProjectsWorkspace({ resource }) {
 
                     {editor ? (
 
-                        <ProjectForm
+                        <div className="space-y-5">
+
+                            <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#0D1424] p-5">
+
+                                <div>
+                                    <h2 className="font-semibold text-slate-100">
+                                        Project Image
+                                    </h2>
+
+                                    <p className="mt-1 text-sm text-slate-400">
+                                        Upload an image, then save the project to apply it.
+                                    </p>
+                                </div>
+
+                                {getSafeUrl(values.image_url, { allowLocal: true }) && (
+                                    <img
+                                        src={getSafeUrl(values.image_url, { allowLocal: true })}
+                                        alt="Current project image"
+                                        className="h-40 max-w-full rounded-xl object-contain"
+                                    />
+                                )}
+
+                                <MediaUpload
+                            onUploadStart={beginMediaUpload}
+                            onUploadEnd={endMediaUpload}
+                                    label="Upload project image"
+                                    mediaType="projectImage"
+                                    disabled={
+                                        controlsDisabled ||
+                                        Boolean(confirmation)
+                                    }
+                                    onUploaded={(media) => {
+
+                                        if (
+                                            !mountedRef.current || !uploadLock.current ||
+                                            operationLock.current ||
+                                            !media.publicUrl
+                                        ) {
+                                            throw new Error(
+                                                "Project editor is unavailable."
+                                            );
+                                        }
+
+                                        applyFieldChange(
+                                            media.publicUrl,
+                                            "image_url"
+                                        );
+                                    }}
+                                />
+
+                                <p className="text-xs text-slate-400">
+                                    Uploaded images are publicly accessible.
+                                    Do not upload confidential content.
+                                </p>
+
+                            </section>
+
+                            <ProjectForm
                             values={values}
                             fieldErrors={fieldErrors}
                             onChange={handleChange}
                             onSubmit={handleSubmit}
                             onCancel={handleCancel}
-                            submitting={submitting}
+                            submitting={submitting || mediaUploading}
                             disabled={controlsDisabled}
                             mode={editor.mode}
                             dirty={
                                 editor.mode === "create" || dirty
                             }
                         />
+                        </div>
 
                     ) : (
 
@@ -997,7 +1075,7 @@ function ProjectsWorkspace({ resource }) {
                             setConfirmation(null);
                         }
                     }}
-                    submitting={submitting}
+                    submitting={submitting || mediaUploading}
                     variant={
                         confirmation.type === "delete"
                             ? "danger"

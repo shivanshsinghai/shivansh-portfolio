@@ -16,7 +16,7 @@ import {
     updateProfile,
 } from "../../../services/cms/profileService";
 
-import { validateProfile } from "../../../utils/cmsValidation";
+import { validateProfile, getSafeUrl } from "../../../utils/cmsValidation";
 
 import {
     getCMSErrorDetails,
@@ -24,6 +24,7 @@ import {
 } from "../../../utils/cmsErrors";
 
 import ProfileForm from "../../forms/ProfileForm";
+import MediaUpload from "../../components/common/MediaUpload";
 
 import PageHeader from "../../components/common/PageHeader";
 import LoadingState from "../../components/common/LoadingState";
@@ -48,6 +49,7 @@ function createFormValues(profile) {
         email: profile.email ?? "",
         profile_image_url: profile.profile_image_url ?? "",
         resume_url: profile.resume_url ?? "",
+        resume_storage_path: profile.resume_storage_path ?? "",
         github_url: profile.github_url ?? "",
         github_username: profile.github_username ?? "",
         linkedin_url: profile.linkedin_url ?? "",
@@ -120,6 +122,20 @@ function ProfileEditor({
         useState(null);
 
     const operationLock = useRef(false);
+    const uploadLock = useRef(false);
+    const [mediaUploading, setMediaUploading] = useState(false);
+
+    function beginMediaUpload() {
+        if (!mountedRef.current || operationLock.current || uploadLock.current || busy || confirmation || requiresRefresh || accessBlocked) return false;
+        uploadLock.current = true;
+        setMediaUploading(true);
+        return true;
+    }
+
+    function endMediaUpload() {
+        uploadLock.current = false;
+        if (mountedRef.current) setMediaUploading(false);
+    }
 
     const mountedRef = useRef(false);
 
@@ -128,7 +144,7 @@ function ProfileEditor({
             getChangedFields(values, baseline)
         ).length > 0;
 
-    const busy = submitting || reloading || refreshing;
+    const busy = mediaUploading || submitting || reloading || refreshing;
 
 
     // ========================================================
@@ -150,7 +166,7 @@ function ProfileEditor({
     // 4. UNSAVED CHANGES WARNING
     // ========================================================
 
-    useUnsavedChanges(dirty, submitting);
+    useUnsavedChanges(dirty || mediaUploading, submitting);
 
 
     // ========================================================
@@ -158,6 +174,11 @@ function ProfileEditor({
     // ========================================================
 
     function handleChange(value, name) {
+        if (uploadLock.current || operationLock.current) return;
+        applyFieldChange(value, name);
+    }
+
+    function applyFieldChange(value, name) {
 
         if (
             operationLock.current ||
@@ -214,7 +235,7 @@ function ProfileEditor({
         event.preventDefault();
 
         if (
-            operationLock.current ||
+            uploadLock.current || operationLock.current ||
             busy ||
             !dirty ||
             requiresRefresh ||
@@ -292,7 +313,7 @@ function ProfileEditor({
                         : "error",
 
                 title: details.mutationCommitted
-                    ? "Update confirmed — refresh required"
+                    ? "Update confirmed â€” refresh required"
                     : "Unable to complete profile update",
 
                 message: details.message,
@@ -317,7 +338,7 @@ function ProfileEditor({
     function handleReset() {
 
         if (
-            operationLock.current ||
+            uploadLock.current || operationLock.current ||
             busy ||
             requiresRefresh ||
             accessBlocked ||
@@ -336,7 +357,7 @@ function ProfileEditor({
 
     async function reloadProfile() {
 
-        if (operationLock.current) return;
+        if (uploadLock.current || operationLock.current) return;
 
         operationLock.current = true;
 
@@ -390,7 +411,7 @@ function ProfileEditor({
 
     function handleRefresh() {
 
-        if (operationLock.current || busy) return;
+        if (uploadLock.current || operationLock.current || busy) return;
 
         if (dirty || requiresRefresh) {
 
@@ -408,6 +429,7 @@ function ProfileEditor({
     // ========================================================
 
     async function handleConfirmation() {
+        if (uploadLock.current || operationLock.current) return;
 
         const action = confirmation;
 
@@ -493,20 +515,107 @@ function ProfileEditor({
 
             ) : (
 
-                <ProfileForm
+                <>
+                    <div className="space-y-4 rounded-xl border border-slate-500/20 p-5">
+
+                        <div>
+                            <h2 className="text-lg font-semibold">
+                                Profile Media
+                            </h2>
+
+                            <p className="mt-1 text-sm text-slate-400">
+                                Upload a profile photo, then save your profile changes.
+                            </p>
+                        </div>
+
+                        {getSafeUrl(values.profile_image_url, { allowLocal: true }) && (
+                            <img
+                                src={getSafeUrl(values.profile_image_url, { allowLocal: true })}
+                                alt="Current profile photo"
+                                className="h-24 w-24 rounded-xl object-cover"
+                            />
+                        )}
+
+                        <MediaUpload
+                            onUploadStart={beginMediaUpload}
+                            onUploadEnd={endMediaUpload}
+                            label="Upload profile photo"
+                            mediaType="profileImage"
+                            disabled={
+                                busy ||
+                                requiresRefresh ||
+                                accessBlocked ||
+                                Boolean(confirmation)
+                            }
+                            onUploaded={(media) => {
+                                if (!mountedRef.current || !uploadLock.current || operationLock.current) {
+                                    throw new Error("Profile editor is unavailable.");
+                                }
+
+                                if (!media.publicUrl) {
+                                    throw new Error("Image URL unavailable.");
+                                }
+
+                                applyFieldChange(
+                                    media.publicUrl,
+                                    "profile_image_url"
+                                );
+                            }}
+                        />
+
+<MediaUpload
+                            onUploadStart={beginMediaUpload}
+                            onUploadEnd={endMediaUpload}
+    label="Upload resume"
+    mediaType="resume"
+    disabled={
+        busy ||
+        requiresRefresh ||
+        accessBlocked ||
+        Boolean(confirmation)
+    }
+    onUploaded={(media) => {
+        if (
+            !mountedRef.current || !uploadLock.current ||
+            operationLock.current ||
+            !media.path
+        ) {
+            throw new Error(
+                "Profile editor is unavailable."
+            );
+        }
+
+        applyFieldChange(
+            media.path,
+            "resume_storage_path"
+        );
+    }}
+/>
+
+{values.resume_storage_path && (
+    <p className="break-all text-xs text-emerald-400">
+        Resume: {values.resume_storage_path}
+    </p>
+)}
+
+                    </div>
+
+                    <ProfileForm
                     values={values}
                     fieldErrors={fieldErrors}
                     onChange={handleChange}
                     onSubmit={handleSubmit}
                     onReset={handleReset}
-                    submitting={submitting}
+                    submitting={submitting || mediaUploading}
                     disabled={
+                        mediaUploading ||
                         reloading ||
                         refreshing ||
                         requiresRefresh
                     }
                     dirty={dirty}
                 />
+                </>
 
             )}
 

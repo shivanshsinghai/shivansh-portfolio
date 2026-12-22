@@ -37,6 +37,7 @@ const PROFILE_COLUMNS = [
     "email",
     "profile_image_url",
     "resume_url",
+    "resume_storage_path",
     "github_url",
     "github_username",
     "linkedin_url",

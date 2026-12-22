@@ -628,3 +628,49 @@ No overall application pass percentage is assigned because the complete runtime 
 **Maintainer:** Shivansh Singh\
 **Baseline Date:** 2026-12-18\
 **Documentation Version:** 1.0
+
+
+---
+
+<!-- PHASE_8_FINAL_CHECKPOINT -->
+
+## Phase 8 - Final Verification Report
+
+### Automated regression
+
+- Test runner: Vitest 5.1.2.
+- Test files: 15 passed out of 15.
+- Total tests: 259 passed out of 259.
+- Failed tests: 0.
+- Test duration: 5.34 seconds.
+- Media validation tests: 6 passed.
+- Public document service tests: 4 passed.
+- ESLint: Passed.
+- Production build: Passed.
+- Build duration: 979 milliseconds.
+- Modules transformed: 2809.
+- Main JavaScript bundle: 279.05 kB.
+- Main bundle gzip size: 89.20 kB.
+- Git diff check: No whitespace errors reported.
+- LF/CRLF warnings: Non-blocking.
+
+### Final runtime verification
+
+All eight checks confirmed by project owner:
+
+1. Profile image upload and persistence.
+2. Resume upload and public download.
+3. Book PDF upload, reading and downloading.
+4. Download button visibility control.
+5. Unpublished document access denial.
+6. Anonymous, AAL1 and AAL2 storage authorization.
+7. Signed URL expiry.
+8. Legacy public PDF retirement.
+
+### Evidence limitations
+
+Automated results were reviewed from terminal output.
+Runtime checks were reported by the project owner.
+Live security behavior was not independently reproduced.
+Dedicated deletion response and broader media lifecycle
+test coverage remain outstanding.

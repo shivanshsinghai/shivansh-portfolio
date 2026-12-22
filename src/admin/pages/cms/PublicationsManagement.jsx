@@ -30,6 +30,7 @@ import {
 } from "../../../utils/cmsErrors";
 
 import PublicationForm from "../../forms/PublicationForm";
+import MediaUpload from "../../components/common/MediaUpload";
 
 import PageHeader from "../../components/common/PageHeader";
 import StatCard from "../../components/common/StatCard";
@@ -60,6 +61,7 @@ const EMPTY_PUBLICATION = {
     themes: "",
     cover_image_url: "",
     pdf_url: "",
+    pdf_storage_path: "",
     download_filename: "",
     display_order: "0",
     is_free: true,
@@ -111,6 +113,7 @@ function createValues(record = null) {
         themes: Array.isArray(record.themes) ? record.themes.join("\n") : "",
         cover_image_url: record.cover_image_url ?? "",
         pdf_url: record.pdf_url ?? "",
+        pdf_storage_path: record.pdf_storage_path ?? "",
         download_filename: record.download_filename ?? "",
         display_order: String(record.display_order ?? 0),
         is_free: Boolean(record.is_free),
@@ -200,9 +203,23 @@ function PublicationsWorkspace({ resource }) {
     const [accessBlocked, setAccessBlocked] = useState(false);
 
     const operationLock = useRef(false);
+    const uploadLock = useRef(false);
+    const [mediaUploading, setMediaUploading] = useState(false);
+
+    function beginMediaUpload() {
+        if (!mountedRef.current || operationLock.current || uploadLock.current || busy || confirmation || controlsDisabled || !editor) return false;
+        uploadLock.current = true;
+        setMediaUploading(true);
+        return true;
+    }
+
+    function endMediaUpload() {
+        uploadLock.current = false;
+        if (mountedRef.current) setMediaUploading(false);
+    }
     const mountedRef = useRef(false);
 
-    const busy = submitting || refreshing;
+    const busy = mediaUploading || submitting || refreshing;
 
     const dirty = Boolean(
         editor &&
@@ -264,7 +281,7 @@ function PublicationsWorkspace({ resource }) {
 
     }, []);
 
-    useUnsavedChanges(dirty, submitting);
+    useUnsavedChanges(dirty || mediaUploading, submitting);
 
 
     // ========================================================
@@ -281,7 +298,7 @@ function PublicationsWorkspace({ resource }) {
 
     function openEditor(record = null) {
 
-        if (controlsDisabled || operationLock.current) {
+        if (controlsDisabled || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -302,6 +319,11 @@ function PublicationsWorkspace({ resource }) {
 
 
     function handleChange(value, name) {
+        if (uploadLock.current || operationLock.current) return;
+        applyFieldChange(value, name);
+    }
+
+    function applyFieldChange(value, name) {
 
         setValues((previous) => ({
             ...previous,
@@ -322,7 +344,7 @@ function PublicationsWorkspace({ resource }) {
 
     function handleCancel() {
 
-        if (busy || operationLock.current) {
+        if (busy || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -433,7 +455,7 @@ function PublicationsWorkspace({ resource }) {
         if (
             !editor ||
             controlsDisabled ||
-            operationLock.current
+            uploadLock.current || operationLock.current
         ) {
             return;
         }
@@ -519,7 +541,7 @@ function PublicationsWorkspace({ resource }) {
         if (
             controlsDisabled ||
             editor ||
-            operationLock.current
+            uploadLock.current || operationLock.current
         ) {
             return;
         }
@@ -543,7 +565,7 @@ function PublicationsWorkspace({ resource }) {
 
     async function handleDelete(record) {
 
-        if (controlsDisabled || operationLock.current) {
+        if (controlsDisabled || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -595,7 +617,7 @@ function PublicationsWorkspace({ resource }) {
 
     async function reloadRecords() {
 
-        if (busy || operationLock.current) {
+        if (busy || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -659,7 +681,7 @@ function PublicationsWorkspace({ resource }) {
 
     function handleRefresh() {
 
-        if (busy || operationLock.current) {
+        if (busy || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -682,7 +704,7 @@ function PublicationsWorkspace({ resource }) {
 
     async function handleConfirmation() {
 
-        if (!confirmation || operationLock.current) {
+        if (!confirmation || uploadLock.current || operationLock.current) {
             return;
         }
 
@@ -812,19 +834,127 @@ function PublicationsWorkspace({ resource }) {
 
                     {editor ? (
 
-                        <PublicationForm
+                        <div className="space-y-5">
+
+                            <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#0D1424] p-5">
+
+                                <div>
+                                    <h2 className="font-semibold text-slate-100">
+                                        Publication Media
+                                    </h2>
+
+                                    <p className="mt-1 text-sm text-slate-400">
+                                        Upload a book cover, then save the publication.
+                                    </p>
+                                </div>
+
+                                {getSafeUrl(values.cover_image_url, { allowLocal: true }) && (
+                                    <img
+                                        src={getSafeUrl(values.cover_image_url, { allowLocal: true })}
+                                        alt="Current publication cover"
+                                        className="h-48 max-w-full rounded-xl object-contain"
+                                    />
+                                )}
+
+                                <MediaUpload
+                            onUploadStart={beginMediaUpload}
+                            onUploadEnd={endMediaUpload}
+                                    label="Upload book cover"
+                                    mediaType="bookCover"
+                                    disabled={
+                                        controlsDisabled ||
+                                        Boolean(confirmation)
+                                    }
+                                    onUploaded={(media) => {
+
+                                        if (
+                                            !mountedRef.current || !uploadLock.current ||
+                                            operationLock.current ||
+                                            !media.publicUrl
+                                        ) {
+                                            throw new Error(
+                                                "Publication editor is unavailable."
+                                            );
+                                        }
+
+                                        applyFieldChange(
+                                            media.publicUrl,
+                                            "cover_image_url"
+                                        );
+                                    }}
+                                />
+
+                                <p className="text-xs text-slate-400">
+                                    Uploaded covers are publicly accessible.
+                                </p>
+
+                                <div className="rounded-xl border border-slate-700 p-4">
+
+                                    <h3 className="text-sm font-medium text-slate-200">
+                                        Book PDF
+                                    </h3>
+<MediaUpload
+                            onUploadStart={beginMediaUpload}
+                            onUploadEnd={endMediaUpload}
+    label="Upload book PDF"
+    mediaType="bookPDF"
+    disabled={
+        controlsDisabled ||
+        Boolean(confirmation)
+    }
+    onUploaded={(media) => {
+        if (
+            !mountedRef.current || !uploadLock.current ||
+            operationLock.current ||
+            !media.path
+        ) {
+            throw new Error(
+                "Publication editor is unavailable."
+            );
+        }
+
+        applyFieldChange(
+            media.path,
+            "pdf_storage_path"
+        );
+    }}
+/>
+
+{values.pdf_storage_path && (
+    <p className="break-all text-xs text-emerald-400">
+        Book PDF: {values.pdf_storage_path}
+    </p>
+)}
+                                    {getSafeUrl(values.pdf_url, { allowLocal: true }) && (
+                                        <a
+                                            href={getSafeUrl(values.pdf_url, { allowLocal: true })}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="mt-3 inline-flex items-center gap-2 text-sm text-cyan-400"
+                                        >
+                                            <ExternalLink size={16} />
+                                            Open current PDF
+                                        </a>
+                                    )}
+
+                                </div>
+
+                            </section>
+
+                            <PublicationForm
                             values={values}
                             fieldErrors={fieldErrors}
                             onChange={handleChange}
                             onSubmit={handleSubmit}
                             onCancel={handleCancel}
-                            submitting={submitting}
+                            submitting={submitting || mediaUploading}
                             disabled={controlsDisabled}
                             mode={editor.mode}
                             dirty={
                                 editor.mode === "create" || dirty
                             }
                         />
+                        </div>
 
                     ) : (
 
@@ -911,7 +1041,7 @@ function PublicationsWorkspace({ resource }) {
                             setConfirmation(null);
                         }
                     }}
-                    submitting={submitting}
+                    submitting={submitting || mediaUploading}
                     variant={
                         confirmation.type === "delete"
                             ? "danger"

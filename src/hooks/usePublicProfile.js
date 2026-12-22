@@ -48,6 +48,17 @@ export default function usePublicProfile() {
         { allowLocal: true }
       ),
 
+      resumeDocument: {
+        is_published: profile.is_published,
+        resume_url: profile.resume_url,
+        resume_storage_path: profile.resume_storage_path,
+      },
+
+      hasResume: Boolean(
+        profile.resume_storage_path ||
+        getSafeUrl(profile.resume_url, { allowLocal: true })
+      ),
+
       github: getSafeUrl(profile.github_url),
       githubUsername: profile.github_username ?? "",
       linkedin: getSafeUrl(profile.linkedin_url),

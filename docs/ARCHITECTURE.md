@@ -876,3 +876,53 @@ The six SSOT documents were cross-reviewed as a documentation package. No applic
 **Architectural Baseline:** 2026-12-18\
 **Documentation Version:** 1.0\
 **Maintainer:** Shivansh Singh
+
+
+---
+
+<!-- PHASE_8_FINAL_CHECKPOINT -->
+
+## Phase 8 - Media Storage Architecture
+
+### Storage buckets
+
+- portfolio-images: Public image storage.
+- portfolio-documents: Private PDF storage.
+
+### Media validation
+
+- MIME type and extension validation.
+- File size restrictions.
+- File signature validation.
+- UUID-based storage paths.
+- Strict storage path validation.
+
+### Security
+
+- Admin media mutations require verified MFA access.
+- Storage RLS controls object access.
+- Published profile resumes and published free publications
+  are eligible for anonymous signed URL generation.
+- Signed URL lifetime: 300 seconds.
+- Upload and database persistence are separate operations.
+
+### Database migrations
+
+- 202612220006_media_storage.sql
+- 202612220007_private_document_delivery.sql
+
+### Media references
+
+- profile.profile_image_url
+- profile.resume_storage_path
+- projects.image_url
+- publications.cover_image_url
+- publications.pdf_storage_path
+
+### Architectural limitations
+
+- Public images are not confidential.
+- Download controls are application-level controls, not DRM.
+- Previously issued signed URLs may remain valid until expiry.
+- Automatic orphaned object cleanup is deferred.
+- Client-side file signatures are not malware scanning.

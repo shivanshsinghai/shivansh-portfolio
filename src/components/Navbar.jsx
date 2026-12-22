@@ -1,3 +1,4 @@
+import DocumentButton from "./DocumentButton";
 
 import { useState, useEffect } from "react";
 import { Menu, X, Download } from "lucide-react";
@@ -44,7 +45,7 @@ export default function Navbar() {
       .toUpperCase() ||
     "P";
 
-  const resumeUrl = personalInfo?.resume || null;
+  const resumeUrl = personalInfo?.hasResume || false;
 
   // DETECT CURRENT SECTION
 
@@ -228,11 +229,8 @@ export default function Navbar() {
         {/* DESKTOP RESUME */}
 
         {resumeUrl && (
-          <a
-            href={resumeUrl}
+          <DocumentButton document={personalInfo.resumeDocument}
             download
-            target="_blank"
-            rel="noopener noreferrer"
             className="hidden xl:inline-flex
             items-center gap-2 shrink-0
             px-4 py-3 rounded-lg
@@ -246,7 +244,7 @@ export default function Navbar() {
 
             <Download size={16} />
 
-          </a>
+          </DocumentButton>
         )}
 
         {/* MOBILE MENU BUTTON */}
@@ -328,11 +326,8 @@ export default function Navbar() {
                 })}
 
                 {resumeUrl && (
-                  <a
-                    href={resumeUrl}
+                  <DocumentButton document={personalInfo.resumeDocument}
                     download
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={() => setIsOpen(false)}
                     className="flex items-center
                     justify-center gap-2 mt-4
@@ -347,7 +342,7 @@ export default function Navbar() {
 
                     <Download size={16} />
 
-                  </a>
+                  </DocumentButton>
                 )}
 
               </div>

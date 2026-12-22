@@ -1,3 +1,4 @@
+import DocumentButton from "./DocumentButton";
 
 import {
   Mail,
@@ -75,7 +76,7 @@ export default function Footer() {
       email
     );
 
-  const resumeUrl = personalInfo?.resume || null;
+  const resumeUrl = personalInfo?.hasResume || false;
 
   const socialLinks = [
     {
@@ -318,11 +319,8 @@ export default function Footer() {
               })}
 
               {resumeUrl && (
-                <a
-                  href={resumeUrl}
+                <DocumentButton document={personalInfo.resumeDocument}
                   download
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="flex items-center
                   justify-center gap-3
                   px-4 py-3 rounded-lg
@@ -338,7 +336,7 @@ export default function Footer() {
 
                   Download Resume
 
-                </a>
+                </DocumentButton>
               )}
 
               {socialLinks.length === 0 &&

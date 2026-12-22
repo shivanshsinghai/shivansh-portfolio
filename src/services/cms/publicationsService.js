@@ -31,6 +31,7 @@ const publicationResource = createCMSResource(
         "themes",
         "cover_image_url",
         "pdf_url",
+        "pdf_storage_path",
         "download_filename",
         "is_free",
         "allow_download",

@@ -17,6 +17,20 @@
 // 1. CONSTANTS
 // ============================================================
 
+import { validateMediaPath } from "./mediaValidation";
+
+function documentPathField(mediaType) {
+    return (value) => {
+        if (value === null || value === undefined || value === "") {
+            return null;
+        }
+
+        validateMediaPath(value, mediaType);
+
+        return value;
+    };
+}
+
 export const CATEGORY_THEMES = Object.freeze([
     "cyan",
     "violet",
@@ -594,6 +608,8 @@ const PROFILE_RULES = {
 
     resume_url: urlField("Resume URL", true),
 
+    resume_storage_path: documentPathField("resume"),
+
     github_url: urlField("GitHub URL"),
 
     github_username: validateGithubUsername,
@@ -771,6 +787,8 @@ const PUBLICATION_RULES = {
     cover_image_url: urlField("Cover image URL", true),
 
     pdf_url: urlField("PDF URL", true),
+
+    pdf_storage_path: documentPathField("bookPDF"),
 
     download_filename: optionalText("Download filename"),
 

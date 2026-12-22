@@ -1,3 +1,4 @@
+import DocumentButton from "../components/DocumentButton";
 
 import { useState, useEffect } from "react";
 import usePublicProfile from "../hooks/usePublicProfile";
@@ -197,9 +198,8 @@ function Hero() {
               View Projects →
             </a>
 
-            {personalInfo.resume && (
-              <a
-                href={personalInfo.resume}
+            {personalInfo.hasResume && (
+              <DocumentButton document={personalInfo.resumeDocument}
                 download={`${personalInfo.name.replace(/\s+/g, "_")}_Resume.pdf`}
                 className="px-7 py-3.5 rounded-lg
                 border border-cyan-400/50
@@ -208,7 +208,7 @@ function Hero() {
                 transition-all duration-300"
               >
                 Download CV ↓
-              </a>
+              </DocumentButton>
             )}
 
           </div>

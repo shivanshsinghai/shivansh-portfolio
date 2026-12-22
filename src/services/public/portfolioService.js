@@ -1,4 +1,3 @@
-
 // src/services/public/portfolioService.js
 
 import {
@@ -13,8 +12,8 @@ const COLUMNS = Object.freeze({
   profile: `
     id, full_name, short_name, title, roles,
     tagline, location, email, profile_image_url,
-    resume_url, github_url, github_username,
-    linkedin_url, availability, about, interests
+    resume_url, resume_storage_path, github_url, github_username,
+    linkedin_url, availability, about, interests, is_published
   `,
 
   skill_categories: `
@@ -55,9 +54,9 @@ const COLUMNS = Object.freeze({
     id, title, subtitle, author, category,
     publication_type, publication_date,
     genre, description, chapters, pages,
-    themes, cover_image_url, pdf_url,
+    themes, cover_image_url, pdf_url, pdf_storage_path,
     download_filename, is_free,
-    allow_download, display_order
+    allow_download, display_order, is_published
   `,
 });
 

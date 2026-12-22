@@ -478,3 +478,35 @@ Commit: Pending or verified commit hash
 **Maintainer:** Shivansh Singh\
 **Baseline Date:** 2026-12-18\
 **Documentation Version:** 1.0
+
+
+---
+
+<!-- PHASE_8_FINAL_CHECKPOINT -->
+
+## Phase 8 - Media and Publication Management
+
+### Added
+
+- Supabase public image and private document buckets.
+- Storage authorization policies.
+- Resume and publication storage path fields.
+- Reusable MediaUpload component.
+- Media validation and storage services.
+- Public document delivery service.
+- DocumentButton component.
+- Ten dedicated media-related automated tests.
+
+### Improved
+
+- Upload lifecycle and concurrent operation protection.
+- Profile image preview URL validation.
+- Document download behavior.
+- Publication download permission checks.
+- Interactive hover and focus feedback.
+
+### Verification
+
+- 259 automated tests passed.
+- Production build completed successfully.
+- Eight final runtime checks confirmed by project owner.

@@ -1,3 +1,4 @@
+import DocumentButton from "../components/DocumentButton";
 
 import { motion } from "motion/react";
 import {
@@ -41,7 +42,7 @@ function PublicationCard({ publication }) {
   );
 
   const canRead =
-    publication.is_free === true && Boolean(pdfUrl);
+    publication.is_free === true && Boolean(publication.pdf_storage_path || pdfUrl);
 
   const canDownload =
     canRead && publication.allow_download === true;
@@ -351,10 +352,7 @@ const downloadFilename = Array.from(
             <div className="flex flex-wrap
               gap-4 mt-9">
 
-              <a
-                href={pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <DocumentButton document={publication} documentType="book"
                 className="inline-flex items-center
                 justify-center gap-3 px-7 py-4
                 rounded-xl bg-cyan-400
@@ -370,14 +368,11 @@ const downloadFilename = Array.from(
 
                 <ArrowUpRight size={16} />
 
-              </a>
+              </DocumentButton>
 
               {canDownload && (
-                <a
-                  href={pdfUrl}
+                <DocumentButton document={publication} documentType="book"
                   download={downloadFilename}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-flex items-center
                   justify-center gap-3 px-7 py-4
                   rounded-xl border border-cyan-400/40
@@ -391,7 +386,7 @@ const downloadFilename = Array.from(
 
                   Download PDF
 
-                </a>
+                </DocumentButton>
               )}
 
             </div>
@@ -410,7 +405,7 @@ const downloadFilename = Array.from(
 
             {!publication.is_free
               ? "Public reading access is not enabled."
-              : !pdfUrl
+              : !(publication.pdf_storage_path || pdfUrl)
                 ? "Reading link is not currently available."
                 : canDownload
                   ? "Available to everyone. No payment or registration required."
