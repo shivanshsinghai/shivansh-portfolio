@@ -61,17 +61,18 @@ export async function getGithubRepositories(
 
     if (records.length < 100) break;
 
+    if (page >= 100) throw new Error("GitHub repository pagination limit reached.");
     page += 1;
   }
 
 return repositories.filter(
   (repository) =>
-    repository.private === false &&
+    repository?.private === false &&
     !repository.fork &&
     !repository.archived &&
-    repository.name?.toLowerCase() !==
+    (typeof repository.name === "string" ? repository.name.toLowerCase() : null) !==
       username.toLowerCase() &&
-    repository.owner?.login?.toLowerCase() ===
+    (typeof repository.owner?.login === "string" ? repository.owner.login.toLowerCase() : null) ===
       username.toLowerCase() &&
     Number.isSafeInteger(repository.id) &&
     repository.id > 0

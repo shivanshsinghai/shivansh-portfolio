@@ -1,3 +1,22 @@
+> **Current checkpoint - Phase 7 (2026-12-22)**
+>
+> Phase 6 completed at commit 817ced5.
+> Phase 7 implementation and verification completed.
+> Final documentation commit and push pending.
+> Earlier statements are historical where superseded.
+> Production readiness has not yet been established.
+
+## Phase 7 - GitHub Synchronization
+
+- GitHub repositories can now be imported into the CMS.
+- Existing CMS customizations and publication states are preserved.
+- New repositories can be imported as drafts or published projects.
+- Repeated synchronization avoids duplicate records.
+- Synchronization respects the GitHub sync setting.
+- Next phase: Media and Publication Management.
+
+## Historical documentation
+
 # Digital Portfolio 2.0 — Project Context
 
 > **Current checkpoint - Phase 6 (2026-12-21):**

@@ -29,6 +29,8 @@ import {
     getCMSErrorDetails,
 } from "../../../utils/cmsErrors";
 
+import { syncGithubRepositories, getGithubSyncEnabled } from "../../../services/cms/githubSyncService";
+
 import ProjectForm from "../../forms/ProjectForm";
 
 import PageHeader from "../../components/common/PageHeader";
@@ -175,6 +177,8 @@ function ProjectsWorkspace({ resource }) {
     const [feedback, setFeedback] = useState(null);
     const [confirmation, setConfirmation] = useState(null);
 
+    const [syncEnabled, setSyncEnabled] = useState(null);
+    const [publishNew, setPublishNew] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [refreshRequired, setRefreshRequired] = useState(false);
     const [accessBlocked, setAccessBlocked] = useState(false);
@@ -248,6 +252,16 @@ function ProjectsWorkspace({ resource }) {
         };
 
     }, []);
+
+    useEffect(() => {
+        let active = true;
+        getGithubSyncEnabled().then(value => {
+            if (active) setSyncEnabled(value);
+        }).catch(() => {
+            if (active) setSyncEnabled(false);
+        });
+        return () => { active = false; };
+    }, [refreshing]);
 
     useUnsavedChanges(dirty, submitting);
 
@@ -666,6 +680,51 @@ function ProjectsWorkspace({ resource }) {
     }
 
 
+    async function handleGithubSync() {
+        if (syncEnabled !== true || controlsDisabled || editor || operationLock.current) return;
+
+        operationLock.current = true;
+        setSubmitting(true);
+        setConfirmation(null);
+        setFeedback(null);
+
+        try {
+            const result = await syncGithubRepositories({ publishNew });
+            if (!mountedRef.current) return;
+
+            const { summary } = result;
+            const message =
+            `Fetched: ${summary.fetched}. ` +
+            `Imported: ${summary.imported}. ` +
+            `Existing: ${summary.existing}. ` +
+            `Duplicates: ${summary.duplicates}. ` +
+            `Unavailable: ${summary.unavailable}. ` +
+            `Invalid: ${summary.invalid}. Reconciled: ${summary.reconciled}. ` +
+            `Unconfirmed: ${summary.remainingUnconfirmed}.`;
+
+            setRefreshRequired(true);
+            const refreshed = await refresh();
+            if (!mountedRef.current) return;
+
+            setRefreshRequired(!refreshed?.ok);
+            setAccessBlocked(AUTH_ERRORS.includes(refreshed?.error?.code));
+            const complete = result.status === "success" && refreshed?.ok;
+            setFeedback({
+                type: complete ? "success" : "warning",
+                title: complete ? "GitHub synchronization complete" : "Synchronization needs attention",
+                message: message + (result.failure ? ` ${result.failure.message}${result.failure.mutationCommitted ? " A database write was confirmed." : ""}${result.failure.outcomeUncertain ? " A write outcome is uncertain." : ""}` : "") +
+                    (!refreshed?.ok ? " Refresh records before continuing." : ""),
+            });
+        } catch (caught) {
+            if (mountedRef.current) {
+                reportFailure(caught, "read");
+            }
+        } finally {
+            operationLock.current = false;
+            if (mountedRef.current) setSubmitting(false);
+        }
+    }
+
     async function handleConfirmation() {
 
         if (!confirmation || operationLock.current) {
@@ -680,6 +739,10 @@ function ProjectsWorkspace({ resource }) {
 
             closeEditor();
             setConfirmation(null);
+
+        } else if (confirmation.type === "github-sync") {
+
+            await handleGithubSync();
 
         } else if (confirmation.type === "refresh") {
 
@@ -725,6 +788,42 @@ function ProjectsWorkspace({ resource }) {
                 message="Project changes are reflected on the public portfolio after refreshing the page. Unpublished CMS projects remain hidden."
             />
 
+
+            {!editor && !accessBlocked && (
+                <section className="space-y-3 rounded-2xl border border-slate-800 bg-[#0D1424] p-4 sm:p-6">
+                    <h2 className="font-semibold text-slate-100">GitHub Synchronization</h2>
+                    <p className="text-sm text-slate-400">
+                        Import eligible repositories from your configured GitHub account.
+                        Existing CMS projects will not be overwritten.
+                    </p>
+                    {syncEnabled !== true && <p className="text-sm text-amber-400">
+                        {syncEnabled === null ? "Checking synchronization settings..." : "Synchronization is disabled or settings could not be verified. Refresh to retry."}
+                    </p>}
+                    <label className="flex items-center gap-2 text-sm text-slate-200">
+                        <input type="checkbox" checked={publishNew}
+                            disabled={syncEnabled !== true || controlsDisabled || Boolean(confirmation)}
+                            onChange={(event) => setPublishNew(event.target.checked)} />
+                        Publish newly imported repositories
+                    </label>
+                    {!publishNew && (
+                        <p className="text-sm text-amber-400">
+                            Importing as drafts hides those repositories from the public portfolio.
+                        </p>
+                    )}
+                    <button type="button" className={BUTTON_STYLE}
+                        disabled={syncEnabled !== true || controlsDisabled || Boolean(confirmation)}
+                        onClick={() => setConfirmation({
+                            type: "github-sync",
+                            title: "Synchronize GitHub repositories?",
+                            message: publishNew
+                                ? "New eligible repositories will be imported as published projects. Existing records will remain unchanged."
+                                : "New repositories will be imported as drafts and hidden from the public portfolio. Existing records will remain unchanged.",
+                            confirmLabel: "Sync GitHub",
+                        })}>
+                        <RefreshCw size={16} /> Sync GitHub
+                    </button>
+                </section>
+            )}
 
             {feedback && (
                 <OperationFeedback

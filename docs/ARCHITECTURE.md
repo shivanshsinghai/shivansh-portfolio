@@ -1,3 +1,36 @@
+> **Current checkpoint - Phase 7 (2026-12-22)**
+>
+> Phase 6 completed at commit 817ced5.
+> Phase 7 implementation and verification completed.
+> Final documentation commit and push pending.
+> Earlier statements are historical where superseded.
+> Production readiness has not yet been established.
+
+## Phase 7 - Synchronization Architecture
+
+Admin Projects Management
+    -> GitHub Synchronization Service
+    -> GitHub Public API
+    -> Repository Validation and Import Planning
+    -> CMS Projects Service
+    -> Supabase PostgreSQL
+
+Architecture decisions:
+
+- Repository ID is the stable synchronization identity.
+- Existing CMS records remain authoritative.
+- Imports are sequential and non-atomic.
+- Database uniqueness prevents duplicate repository records.
+- Concurrent duplicate conflicts are reconciled.
+- Session and MFA access are reverified.
+- Malformed repositories are isolated.
+- GitHub pagination is bounded to 100 pages.
+- Settings enforcement is application-level.
+- Synchronization locking is process-local.
+- No additional database migration or dependency introduced.
+
+## Historical documentation
+
 # Digital Portfolio 2.0 — System Architecture
 
 > **Current checkpoint - Phase 6 (2026-12-21):**

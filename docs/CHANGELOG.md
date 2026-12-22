@@ -1,3 +1,41 @@
+> **Current checkpoint - Phase 7 (2026-12-22)**
+>
+> Phase 6 completed at commit 817ced5.
+> Phase 7 implementation and verification completed.
+> Final documentation commit and push pending.
+> Earlier statements are historical where superseded.
+> Production readiness has not yet been established.
+
+## Phase 7 - GitHub Synchronization
+
+### Added
+
+- GitHub repository normalization and import planning.
+- GitHub synchronization service.
+- Admin synchronization interface.
+- Draft and published import options.
+- Duplicate reconciliation.
+- Synchronization summaries and partial failure feedback.
+- 40 synchronization tests.
+
+### Improved
+
+- Settings enforcement.
+- Session consistency checks.
+- Malformed repository handling.
+- GitHub pagination safety.
+- Mutation outcome reporting.
+
+### Verification
+
+- 249 automated tests passed.
+- ESLint passed.
+- Production build passed.
+- Git diff check passed.
+- Final runtime checklist passed as reported by the owner.
+
+## Historical documentation
+
 # Digital Portfolio 2.0 — Changelog
 
 > **Current checkpoint - Phase 6 (2026-12-21):**
