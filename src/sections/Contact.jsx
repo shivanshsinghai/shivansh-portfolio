@@ -1,5 +1,5 @@
-
-import { useState } from "react";
+import usePublicSettings from "../hooks/usePublicSettings";
+import { useEffect, useRef, useState } from "react";
 import {
   Mail,
   Code2,
@@ -11,6 +11,7 @@ import {
   MapPin,
 } from "lucide-react";
 
+import { submitContactMessage } from "../services/public/contactService";
 import usePublicProfile from "../hooks/usePublicProfile";
 import PublicSectionState from "../components/PublicSectionState";
 
@@ -28,6 +29,7 @@ const inputClass =
   "focus:border-cyan-400/60 transition-colors";
 
 export default function Contact() {
+  const contactEnabled = usePublicSettings()?.contact_enabled === true;
   const {
     personalInfo,
     loading,
@@ -37,7 +39,18 @@ export default function Contact() {
 
   const [form, setForm] = useState(initialForm);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
   const [status, setStatus] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
+  const submitLock = useRef(false);
+const copyTimer = useRef(null);
+
+useEffect(() => {
+    return () => {
+        clearTimeout(copyTimer.current);
+    };
+}, []);
 
   const email = personalInfo?.email?.trim() || "";
 
@@ -77,6 +90,7 @@ export default function Contact() {
   // HANDLE FORM INPUT
 
   function handleChange(event) {
+    if (submitLock.current) return;
     const { name, value } = event.target;
 
     setForm((previous) => ({
@@ -85,65 +99,56 @@ export default function Contact() {
     }));
 
     setStatus("");
+    setSubmissionError("");
   }
 
   // COPY EMAIL ADDRESS
 
-  async function copyEmail() {
+async function copyEmail() {
     if (!validEmail) return;
 
+    clearTimeout(copyTimer.current);
+    setCopyError("");
+
     try {
-      await navigator.clipboard.writeText(email);
+        await navigator.clipboard.writeText(email);
 
-      setCopied(true);
-      setStatus("Email address copied.");
+        clearTimeout(copyTimer.current);
+        setCopied(true);
+
+        copyTimer.current = setTimeout(() => {
+            setCopied(false);
+        }, 2500);
+
     } catch {
-      setCopied(false);
-      setStatus(
-        "Unable to copy. Please copy the email manually."
-      );
+        setCopied(false);
+        setCopyError(
+            "Unable to copy. Please copy the email manually."
+        );
     }
-  }
+}
+  // SUBMIT CONTACT MESSAGE
 
-  // OPEN EMAIL APPLICATION
-
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (!contactEnabled) return;
+    if (submitLock.current) return;
 
-    if (!validEmail) {
-      setStatus(
-        "Email contact is currently unavailable."
-      );
-      return;
+    submitLock.current = true;
+    setSubmitting(true);
+    setStatus("");
+    setSubmissionError("");
+
+    try {
+      await submitContactMessage(form);
+      setForm(initialForm);
+      setStatus("Message sent successfully. Thank you for getting in touch!");
+    } catch (error) {
+      setSubmissionError(error.message || "Unable to confirm submission.");
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
     }
-
-    const name = form.name.trim();
-    const senderEmail = form.email.trim();
-    const subject = form.subject.trim();
-    const message = form.message.trim();
-
-    if (!name || !senderEmail || !subject || !message) {
-      setStatus("Please complete all fields.");
-      return;
-    }
-
-    const body = [
-      `Name: ${name}`,
-      `Email: ${senderEmail}`,
-      "",
-      message,
-    ].join("\n");
-
-    const mailtoUrl =
-      `mailto:${email}` +
-      `?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(body)}`;
-
-    window.location.href = mailtoUrl;
-
-    setStatus(
-      "Please complete and send your message in your email application."
-    );
   }
 
   // PROFILE LOADING AND ERROR STATES
@@ -388,6 +393,10 @@ export default function Contact() {
                 );
               })}
 
+              <p role="status" className="text-slate-400 text-sm">
+                {copyError || (copied ? "Email address copied." : "")}
+              </p>
+
               {contactLinks.length === 0 && (
                 <p className="text-slate-400
                   p-6 rounded-xl
@@ -419,14 +428,15 @@ export default function Contact() {
             <p className="text-slate-400
               text-sm mt-3 mb-8">
 
-              Compose a message using the form below.
+              {contactEnabled ? "Send a message directly using the form below." : "Contact submissions are currently unavailable."}
 
             </p>
 
-            {validEmail ? (
 
+              {contactEnabled && (
               <form
                 onSubmit={handleSubmit}
+                aria-busy={submitting}
                 className="space-y-5"
               >
 
@@ -452,6 +462,7 @@ export default function Contact() {
                       autoComplete="name"
                       value={form.name}
                       onChange={handleChange}
+                      disabled={submitting}
                       placeholder="John Doe"
                       maxLength={100}
                       required
@@ -479,6 +490,7 @@ export default function Contact() {
                       autoComplete="email"
                       value={form.email}
                       onChange={handleChange}
+                      disabled={submitting}
                       placeholder="you@example.com"
                       maxLength={254}
                       required
@@ -507,9 +519,9 @@ export default function Contact() {
                     type="text"
                     value={form.subject}
                     onChange={handleChange}
+                    disabled={submitting}
                     placeholder="Project opportunity"
-                    maxLength={150}
-                    required
+                    maxLength={200}
                     className={inputClass}
                   />
 
@@ -533,8 +545,9 @@ export default function Contact() {
                     rows={6}
                     value={form.message}
                     onChange={handleChange}
+                    disabled={submitting}
                     placeholder="Tell me about your idea..."
-                    maxLength={2000}
+                    maxLength={5000}
                     required
                     className={`${inputClass} resize-y`}
                   />
@@ -542,7 +555,8 @@ export default function Contact() {
                 </div>
 
                 <button
-                  type="submit"
+                  aria-busy={submitting}
+                  disabled={submitting}
                   className="w-full flex
                   items-center justify-center
                   gap-3 px-6 py-4 rounded-lg
@@ -552,7 +566,7 @@ export default function Contact() {
                   transition-all duration-300"
                 >
 
-                  Open Email App
+                  {submitting ? "Sending..." : "Send Message"}
 
                   <Send size={18} />
 
@@ -561,26 +575,17 @@ export default function Contact() {
                 <p className="text-slate-500
                   text-xs text-center">
 
-                  Opens your default email application.
-                  Messages are not submitted directly
-                  through this website.
+                  Your message will be stored securely for review by the site administrator.
 
                 </p>
 
               </form>
+              )}
 
-            ) : (
-
-              <div className="p-5 rounded-xl
-                border border-slate-800
-                text-slate-400 text-sm">
-
-                Email contact is currently unavailable.
-                Please use another contact method
-                if available.
-
-              </div>
-
+            {submissionError && (
+              <p role="alert" className="text-red-400 text-sm mt-4">
+                {submissionError}
+              </p>
             )}
 
             <p

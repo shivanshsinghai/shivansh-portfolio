@@ -1,3 +1,47 @@
+> **Current checkpoint - Phase 9 (2026-12-24)**
+>
+> Phase 7 committed at d0ec8f2.
+> Phase 8 committed at 39d6055.
+> Phase 9 implementation, remediation and regression verification completed.
+> Independent review: 86/100 - APPROVED WITH CONDITIONS.
+> Subsequent verification evidence addresses the two explicit review conditions.
+> Phase 9 documentation, commit and push remain pending.
+> Earlier statements are historical wherever superseded.
+> Production readiness has not yet been established.
+
+## Phase 9 - Current Project Scope
+
+- Private administrative CMS and dynamic public portfolio implemented.
+- GitHub synchronization implemented in Phase 7.
+- Media and publication management implemented in Phase 8.
+- Direct contact submission through a secured PostgreSQL RPC.
+- Administrative message inbox with status, notes and deletion operations.
+- Site settings management with optimistic concurrency protection.
+- Public maintenance mode, contact availability and dynamic SEO metadata.
+- GitHub synchronization respects the site settings configuration.
+- Administrator access requires active membership and MFA assurance.
+- Automated regression baseline: 23 test suites and 436 passing tests.
+
+### Current development status
+
+Phase 9 implementation and remediation are complete.
+Documentation synchronization and Git publication remain pending.
+
+Next phase: Phase 10 - Final Verification and Deployment.
+
+### Known limitations
+
+- Per-email contact throttling does not prevent rotating-email spam.
+- Concurrent rate limiting has not been independently tested.
+- Comprehensive runtime database authorization testing remains outstanding.
+- Maintenance mode is not a blanket restriction on all public APIs.
+- Migration history and final deployment parity require verification.
+- Production readiness is not yet established.
+
+---
+
+## Historical documentation - Previous checkpoints
+
 > **Current checkpoint - Phase 7 (2026-12-22)**
 >
 > Phase 6 completed at commit 817ced5.

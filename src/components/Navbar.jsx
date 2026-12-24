@@ -1,3 +1,4 @@
+import usePublicSettings from "../hooks/usePublicSettings";
 import DocumentButton from "./DocumentButton";
 
 import { useState, useEffect } from "react";
@@ -32,7 +33,8 @@ export default function Navbar() {
 
   const reduceMotion = useReducedMotion();
 
-  const name = personalInfo?.name || "Portfolio";
+  const settings = usePublicSettings();
+  const name = settings?.site_name || personalInfo?.name || "Portfolio";
 
   const initials =
     personalInfo?.shortName ||
@@ -142,7 +144,7 @@ export default function Navbar() {
         <a
           href="#home"
           onClick={() => handleNavigation("#home")}
-          aria-label={`${name} — Home`}
+          aria-label={`${name} - Home`}
           className="flex items-center
           gap-3 shrink-0 group"
         >

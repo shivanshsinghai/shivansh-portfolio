@@ -1,3 +1,96 @@
+> **Current checkpoint - Phase 9 (2026-12-24)**
+>
+> Phase 7 committed at d0ec8f2.
+> Phase 8 committed at 39d6055.
+> Phase 9 implementation, remediation and regression verification completed.
+> Independent review: 86/100 - APPROVED WITH CONDITIONS.
+> Subsequent verification evidence addresses the two explicit review conditions.
+> Phase 9 documentation, commit and push remain pending.
+> Earlier statements are historical wherever superseded.
+> Production readiness has not yet been established.
+
+## Phase 8 - Media and Publication Management
+
+Implementation checkpoint: 39d6055.
+
+Detailed Phase 8 review and test evidence are not reconstructed
+in this checkpoint. Consult the implementation commit for details.
+
+## Phase 9 - Contact and Site Settings Architecture
+
+### Public contact submission
+
+Contact.jsx
+  -> contactService.js
+  -> Supabase submit_contact_message RPC
+  -> Input validation and settings enforcement
+  -> Per-email transaction advisory lock
+  -> Rate-limit check
+  -> messages table
+
+The RPC validates input, normalizes email addresses and permits
+three submissions per normalized email within fifteen minutes.
+
+Anonymous direct table access is denied.
+The RPC uses SECURITY DEFINER and an empty search_path.
+
+### Administrative messages
+
+MessagesManagement.jsx
+  -> messagesService.js
+  -> CMS read and mutation utilities
+  -> Supabase messages table
+  -> MFA-protected RLS policies
+
+Message mutations use expected updated_at values.
+Conflict and uncertain-outcome errors preserve unsaved notes.
+Successful or committed mutations trigger resource refresh.
+
+### Administrative settings
+
+SettingsManagement.jsx
+  -> settingsService.js
+  -> Supabase site_settings table
+  -> MFA-protected RLS policies
+
+The settings editor is keyed by administrator identity.
+Authorization loss unmounts the editor.
+Dirty-state comparison uses explicit fields and flags.
+
+### Public settings
+
+PublicSettingsProvider
+  -> siteSettingsService.js
+  -> get_public_site_settings RPC
+  -> Public settings context
+  -> Maintenance gating, contact availability and SEO
+
+The public settings RPC returns selected configuration fields.
+Contact submission independently enforces contact availability
+and maintenance mode at the database layer.
+
+### Database authorization
+
+private.is_admin() checks auth.uid() against an active
+administrator membership in public.admin_users.
+
+private.is_mfa_admin() requires administrator membership
+and JWT assurance level aal2.
+
+Messages and site settings management policies reference
+the MFA administrator helper.
+
+### Security limitations
+
+Per-email throttling is not comprehensive abuse prevention.
+Client maintenance gating does not disable every public API.
+Function inspection and mocked tests do not replace full
+runtime authorization and concurrent transaction testing.
+
+---
+
+## Historical documentation - Previous checkpoints
+
 > **Current checkpoint - Phase 7 (2026-12-22)**
 >
 > Phase 6 completed at commit 817ced5.

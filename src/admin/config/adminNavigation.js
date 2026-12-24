@@ -1,4 +1,3 @@
-
 import {
     LayoutDashboard,
     UserRound,
@@ -95,14 +94,16 @@ const modules = [
         name: "Messages",
         route: "messages",
         icon: Mail,
-        enabled: false,
+        enabled: true,
+        quickAction: { title: "Manage Messages", description: "Review visitor messages" },
     },
     {
         id: "settings",
         name: "Settings",
         route: "settings",
         icon: Settings,
-        enabled: false,
+        enabled: true,
+        quickAction: { title: "Manage Settings", description: "Configure portfolio preferences" },
     },
 ];
 

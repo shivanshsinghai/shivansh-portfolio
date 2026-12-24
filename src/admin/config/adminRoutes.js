@@ -1,4 +1,3 @@
-
 import { lazy } from "react";
 
 import { ADMIN_NAVIGATION } from "./adminNavigation";
@@ -16,6 +15,8 @@ const pageLoaders = Object.freeze({
     certifications: () => import("../pages/cms/CertificationsManagement.jsx"),
     projects: () => import("../pages/cms/ProjectsManagement.jsx"),
     publications: () => import("../pages/cms/PublicationsManagement.jsx"),
+    messages: () => import("../pages/cms/MessagesManagement.jsx"),
+    settings: () => import("../pages/cms/SettingsManagement.jsx"),
 });
 
 

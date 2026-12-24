@@ -1,3 +1,110 @@
+> **Current checkpoint - Phase 9 (2026-12-24)**
+>
+> Phase 7 committed at d0ec8f2.
+> Phase 8 committed at 39d6055.
+> Phase 9 implementation, remediation and regression verification completed.
+> Independent review: 86/100 - APPROVED WITH CONDITIONS.
+> Subsequent verification evidence addresses the two explicit review conditions.
+> Phase 9 documentation, commit and push remain pending.
+> Earlier statements are historical wherever superseded.
+> Production readiness has not yet been established.
+
+## Phase 9 - Final Regression and Security Report
+
+Regression execution date: 2026-12-23.
+Documentation checkpoint: 2026-12-24.
+
+### Automated regression results
+
+| Metric | Result |
+|---|---|
+| Test suites | 23/23 passed |
+| Automated tests | 436/436 passed |
+| Previous test baseline | 259 |
+| New tests | 177 |
+| Test count growth | 68.34% |
+| ESLint exit code | 0 |
+| Coverage test exit code | 0 |
+| Production build exit code | 0 |
+| Git diff check exit code | 0 |
+
+### New Phase 9 test suites
+
+| Test suite | Tests |
+|---|---:|
+| contactService.test.js | 18 |
+| siteSettingsService.test.js | 16 |
+| messagesService.test.js | 28 |
+| settingsService.test.js | 34 |
+| PublicSettingsProvider.test.jsx | 15 |
+| Contact.test.jsx | 16 |
+| SettingsManagement.test.jsx | 22 |
+| MessagesManagement.test.jsx | 28 |
+| Total | 177 |
+
+### Final V8 coverage
+
+| Metric | Coverage |
+|---|---:|
+| Statements | 63.93% |
+| Branches | 64.67% |
+| Functions | 68.94% |
+| Lines | 62.72% |
+
+Coverage measurement scope was expanded during remediation.
+Earlier coverage figures are not strictly comparable.
+
+### Phase 9 module statement coverage
+
+| Module | Coverage |
+|---|---:|
+| contactService.js | 100% |
+| siteSettingsService.js | 100% |
+| settingsService.js | 100% |
+| messagesService.js | 93.58% |
+| SettingsManagement.jsx | 94.52% |
+| MessagesManagement.jsx | 80.64% |
+| PublicSettingsProvider.jsx | 100% |
+| Contact.jsx | 74.57% |
+
+### Live database verification
+
+- RLS enabled on messages and site_settings.
+- Anonymous SELECT, INSERT, UPDATE and DELETE privileges denied
+  on both tables.
+- Deployed contact RPC and public settings RPC inspected.
+- Administrator membership and MFA helper definitions inspected.
+- Anonymous settings retrieval succeeded.
+- Anonymous contact submission succeeded.
+- Sequential rate-limit test reported successful execution.
+- Remaining temporary test messages: zero.
+
+### Repository and manual verification
+
+- Required Phase 9 source and test files present.
+- Duplicate Contacts.jsx removed.
+- Environment files ignored.
+- Four affected source files passed UTF-8 character scans.
+- Frontend security and accessibility checklist reported passed
+  by the developer.
+
+### Evidence limitations
+
+Automated service and component tests use mocks and do not
+establish complete live database authorization.
+
+Concurrent rate-limit behavior, comprehensive runtime MFA
+enforcement and migration history remain unverified.
+
+Git diff check covers tracked changes at this checkpoint.
+A staged diff check is required before the final commit.
+
+Production readiness has not yet been established.
+
+---
+
+## Historical documentation - Previous checkpoints
+
 > **Current checkpoint - Phase 7 (2026-12-22)**
 >
 > Phase 6 completed at commit 817ced5.

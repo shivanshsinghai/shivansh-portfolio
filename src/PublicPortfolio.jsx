@@ -1,4 +1,4 @@
-
+import PublicSettingsProvider from "./context/PublicSettingsProvider";
 import { MotionConfig } from "motion/react";
 
 import PublicPortfolioProvider from "./context/PublicPortfolioProvider";
@@ -21,6 +21,7 @@ import "./refinements.css";
 
 function PublicPortfolio() {
   return (
+    <PublicSettingsProvider>
     <PublicPortfolioProvider>
       <MotionConfig reducedMotion="user">
 
@@ -45,6 +46,7 @@ function PublicPortfolio() {
 
       </MotionConfig>
     </PublicPortfolioProvider>
+    </PublicSettingsProvider>
   );
 }
 

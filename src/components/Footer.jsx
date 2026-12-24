@@ -1,3 +1,4 @@
+import usePublicSettings from "../hooks/usePublicSettings";
 import DocumentButton from "./DocumentButton";
 
 import {
@@ -56,7 +57,8 @@ export default function Footer() {
 
   const currentYear = new Date().getFullYear();
 
-  const name = personalInfo?.name || "Portfolio";
+  const settings = usePublicSettings();
+  const name = settings?.site_name || personalInfo?.name || "Portfolio";
 
   const initials =
     personalInfo?.shortName ||
@@ -372,7 +374,7 @@ export default function Footer() {
               {personalInfo?.name && (
                 <>{personalInfo.name}. </>
               )}
-              All rights reserved.
+              {settings?.footer_text || "All rights reserved."}
 
             </p>
 

@@ -1,3 +1,60 @@
+> **Current checkpoint - Phase 9 (2026-12-24)**
+>
+> Phase 7 committed at d0ec8f2.
+> Phase 8 committed at 39d6055.
+> Phase 9 implementation, remediation and regression verification completed.
+> Independent review: 86/100 - APPROVED WITH CONDITIONS.
+> Subsequent verification evidence addresses the two explicit review conditions.
+> Phase 9 documentation, commit and push remain pending.
+> Earlier statements are historical wherever superseded.
+> Production readiness has not yet been established.
+
+## Current Project Progress
+
+| Phase | Description | Status |
+|---|---|---|
+| 1 | Project Initialization | Complete |
+| 2 | Supabase Integration | Complete |
+| 3 | Database Architecture | Complete |
+| 4 | Authentication and Security | Implementation complete |
+| 5 | Admin CMS | Complete |
+| 6 | Dynamic Public Portfolio | Complete |
+| 7 | GitHub Synchronization | Committed - d0ec8f2 |
+| 8 | Media and Publication Management | Committed - 39d6055 |
+| 9 | Contact and Site Settings | Implementation and remediation complete; commit pending |
+| 10 | Final Verification and Deployment | Pending |
+
+Implementation phases completed: 9/10.
+Phase-count implementation progress: 90%.
+This is not an estimate of production readiness or effort remaining.
+
+## Phase 9 - Remediation Progress
+
+| Step | Description | Status |
+|---|---|---|
+| R1 | Database configuration verification | Complete |
+| R2 | Settings authorization and dirty-state handling | Complete |
+| R3 | Message mutation recovery | Complete |
+| R4 | UTF-8 source correction | Complete |
+| R5 | Contact accessibility improvements | Complete |
+| R6 | Service-level tests | Complete |
+| R7 | Component-level tests | Complete |
+| R8 | Security and regression audit | Completed within documented scope |
+| R9 | Independent re-review and follow-up evidence | Complete |
+| R10 | SSOT documentation synchronization | In progress |
+| R11 | Git commit and push | Pending |
+| R12 | Formal Phase 9 closure | Pending |
+
+Independent review score: 78/100 to 86/100.
+Recorded verdict: APPROVED WITH CONDITIONS.
+
+The explicit review conditions have been addressed with
+subsequent evidence. The reviewer has not issued a new verdict.
+
+---
+
+## Historical documentation - Previous checkpoints
+
 > **Current checkpoint - Phase 7 (2026-12-22)**
 >
 > Phase 6 completed at commit 817ced5.

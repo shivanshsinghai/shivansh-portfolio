@@ -1,3 +1,63 @@
+> **Current checkpoint - Phase 9 (2026-12-24)**
+>
+> Phase 7 committed at d0ec8f2.
+> Phase 8 committed at 39d6055.
+> Phase 9 implementation, remediation and regression verification completed.
+> Independent review: 86/100 - APPROVED WITH CONDITIONS.
+> Subsequent verification evidence addresses the two explicit review conditions.
+> Phase 9 documentation, commit and push remain pending.
+> Earlier statements are historical wherever superseded.
+> Production readiness has not yet been established.
+
+## Phase 9 - Contact and Site Settings
+
+### Added
+
+- Direct contact submission RPC and validation.
+- Contact submission rate limiting.
+- Administrative message inbox.
+- Administrative site settings management.
+- Public settings context and provider.
+- Maintenance mode and contact availability controls.
+- Dynamic SEO settings.
+- Eight automated test suites containing 177 new tests.
+
+### Changed
+
+- Enabled messages and settings administrative routes.
+- Integrated public settings into public portfolio rendering.
+- Enforced GitHub synchronization settings.
+- Expanded automated coverage measurement.
+- Updated environment-file ignore rules.
+
+### Fixed
+
+- Settings editor identity and authorization boundaries.
+- Field-level dirty-state comparison.
+- Message notes preservation on recoverable mutation failures.
+- Navbar accessibility label encoding.
+- Contact clipboard feedback timeout cleanup.
+- Contact submit button accessibility state.
+- Removed unused empty Contacts.jsx duplicate.
+
+### Security
+
+- Restricted anonymous direct access to messages.
+- Contact RPC validates input and public availability settings.
+- Transaction advisory locking and per-email rate limiting.
+- Verified MFA-related RLS policy definitions.
+
+### Verification
+
+- 23 test suites and 436 tests passed.
+- ESLint, production build and Git diff checks exited zero.
+- Independent review improved from 78/100 to 86/100.
+- Production readiness remains pending.
+
+---
+
+## Historical documentation - Previous checkpoints
+
 > **Current checkpoint - Phase 7 (2026-12-22)**
 >
 > Phase 6 completed at commit 817ced5.

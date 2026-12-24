@@ -1,3 +1,84 @@
+> **Current checkpoint - Phase 9 (2026-12-24)**
+>
+> Phase 7 committed at d0ec8f2.
+> Phase 8 committed at 39d6055.
+> Phase 9 implementation, remediation and regression verification completed.
+> Independent review: 86/100 - APPROVED WITH CONDITIONS.
+> Subsequent verification evidence addresses the two explicit review conditions.
+> Phase 9 documentation, commit and push remain pending.
+> Earlier statements are historical wherever superseded.
+> Production readiness has not yet been established.
+
+## Phase 9 - Independent AI Review
+
+Reviewer: Gemini Pro.
+Development assistant: ChatGPT.
+Implementation baseline: 39d60553c0c7f7dd33dde28f27446b11929e304a.
+
+### Initial review
+
+Score: 78/100.
+Verdict: APPROVED WITH CONDITIONS.
+
+Principal findings:
+
+- Live database migration and privilege evidence required.
+- Settings editor authorization and dirty-state handling.
+- Message mutation failure and unsaved notes handling.
+- Missing Phase 9 service and component tests.
+- Possible source character encoding problems.
+- Contact clipboard and accessibility improvements.
+
+### Remediation re-review
+
+Score: 86/100.
+Verdict: APPROVED WITH CONDITIONS.
+
+The reviewer acknowledged the principal application fixes
+and expanded automated regression suite.
+
+Explicit remaining closeout conditions:
+
+1. Verify live database migration parity and anonymous privileges.
+2. Resolve reported UTF-8 mojibake in the affected source files.
+
+### Subsequent verification evidence
+
+- Inspected deployed contact RPC definition and supporting index.
+- Verified RLS policies for messages and site_settings.
+- Verified all eight anonymous CRUD table privilege checks denied.
+- Inspected private.is_admin() and private.is_mfa_admin().
+- Confirmed anonymous contact RPC submission succeeds.
+- Confirmed zero remaining temporary test messages.
+- UTF-8 source scans passed for all four affected files.
+
+The reported residual mojibake was not reproduced in the
+actual UTF-8 source files. Export encoding is a likely cause.
+
+### Development assessment
+
+The explicit closeout conditions are addressed by the supplied
+evidence, within the scope of the checks performed.
+
+The independent review verdict remains unchanged because
+no subsequent independent approval has been issued.
+
+### Deferred verification and improvements
+
+- Concurrent rate-limit testing.
+- Rotating-email spam protection.
+- Comprehensive runtime MFA and RLS authorization testing.
+- Migration history confirmation.
+- Broader historical CMS service and route coverage.
+- Optional message statistics query optimization.
+
+Review scores are qualitative assessments, not measured
+security percentages.
+
+---
+
+## Historical documentation - Previous checkpoints
+
 > **Current checkpoint - Phase 7 (2026-12-22)**
 >
 > Phase 6 completed at commit 817ced5.

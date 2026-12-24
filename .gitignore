@@ -29,3 +29,9 @@ dist-ssr
 /password_recovery_audit.txt
 # Automated test coverage
 /coverage/
+
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example

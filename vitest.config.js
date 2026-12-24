@@ -1,3 +1,4 @@
+
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
@@ -37,17 +38,25 @@ export default defineConfig({
         // Public data services
         "src/services/public/*.js",
 
-        // Public context and provider
+        // Public context and providers
         "src/context/PublicPortfolioContext.js",
         "src/context/PublicPortfolioProvider.jsx",
+        "src/context/PublicSettingsContext.js",
+        "src/context/PublicSettingsProvider.jsx",
 
         // Public hooks
         "src/hooks/usePublicPortfolio.js",
         "src/hooks/usePublicProfile.js",
         "src/hooks/usePublicProjects.js",
+        "src/hooks/usePublicSettings.js",
 
         // Public components
         "src/components/PublicSectionState.jsx",
+        "src/sections/Contact.jsx",
+
+        // Phase 9 admin components
+        "src/admin/pages/cms/SettingsManagement.jsx",
+        "src/admin/pages/cms/MessagesManagement.jsx",
 
         // Public database client
         "src/lib/publicSupabaseClient.js",
